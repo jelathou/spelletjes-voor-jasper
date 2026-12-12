@@ -2,33 +2,41 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7A3E9D">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taartenbakkerij">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Jaspers Taartenbakkerij</title>
 <style>
   :root{
     --wall:#FFF1D6; --wall2:#FFE4B8; --counter:#C9814A; --counter-top:#E8A66B;
-    --tray:#5B3A8E; --tray2:#4A2E78; --ink:#3B2414; --accent:#FF7A59; --good:#3DBE6B;
+    --tray:#5B3A8E; --tray2:#4A2E78; --ink:#3B2414; --good:#3DBE6B;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;}
-  html,body{margin:0; height:100%; overflow:hidden; font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif; color:var(--ink); background:#2b1a44; touch-action:manipulation;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;}
+  html,body{margin:0; height:100%; overflow:hidden; font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif; color:var(--ink); background:#2b1a44; touch-action:none; overscroll-behavior:none;}
   #app{position:fixed; inset:0; display:grid; grid-template-rows:auto 1fr auto;}
 
   /* bovenbalk */
-  #top{display:flex; align-items:center; justify-content:space-between; padding:1.2vmin 2vmin; background:#7A3E9D; color:#fff; font-weight:bold; font-size:3.2vmin; gap:2vmin;}
-  #top .title{font-size:3.4vmin; letter-spacing:.03em;}
-  .pill{background:rgba(255,255,255,.18); border-radius:99px; padding:.6vmin 2vmin; display:flex; align-items:center; gap:1vmin;}
-  .iconbtn{background:rgba(255,255,255,.18); border:0; color:#fff; font-size:3.4vmin; border-radius:99px; padding:.6vmin 1.8vmin; cursor:pointer;}
+  #top{display:flex; align-items:center; justify-content:space-between; padding:1.2vmin 2vmin; padding-top:max(1.2vmin, env(safe-area-inset-top)); background:#7A3E9D; color:#fff; font-weight:bold; font-size:3.2vmin; gap:2vmin;}
+  #top .title{font-size:3.4vmin; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pill{background:rgba(255,255,255,.18); border-radius:99px; padding:.6vmin 2vmin; display:flex; align-items:center; gap:1vmin; white-space:nowrap;}
+  .iconbtn{background:rgba(255,255,255,.18); border:0; color:#fff; font-size:3vmin; font-weight:bold; border-radius:99px; padding:.6vmin 1.8vmin; cursor:pointer; white-space:nowrap;}
+  #installBtn{display:none;}
 
   /* winkel */
   #shop{position:relative; overflow:hidden;
     background:
       linear-gradient(to bottom, transparent 68%, var(--counter-top) 68%, var(--counter-top) 72%, var(--counter) 72%),
       repeating-linear-gradient(90deg, var(--wall) 0 6vmin, var(--wall2) 6vmin 12vmin);}
-  .window{position:absolute; top:5%; right:6%; width:22%; height:34%; background:linear-gradient(#9BE0FF,#D8F4FF); border:1.4vmin solid #fff; border-radius:2vmin 2vmin .6vmin .6vmin; box-shadow:0 .6vmin 0 rgba(0,0,0,.08);}
-  .window::before{content:""; position:absolute; left:50%; top:0; bottom:0; width:1vmin; background:#fff; transform:translateX(-50%);}
-  .window::after{content:"☁️"; position:absolute; left:12%; top:14%; font-size:6vmin; animation:cloud 14s linear infinite;}
-  @keyframes cloud{from{transform:translateX(-30%)}to{transform:translateX(220%)}}
+  .window{position:absolute; top:5%; right:6%; width:22%; height:34%; background:linear-gradient(#9BE0FF,#D8F4FF); border:1.4vmin solid #fff; border-radius:2vmin 2vmin .6vmin .6vmin; overflow:hidden;}
+  .window::before{content:""; position:absolute; left:50%; top:0; bottom:0; width:1vmin; background:#fff; transform:translateX(-50%); z-index:1;}
+  .window::after{content:"☁️"; position:absolute; left:0; top:14%; font-size:6vmin; animation:cloud 14s linear infinite;}
+  @keyframes cloud{from{transform:translateX(-100%)}to{transform:translateX(400%)}}
   .shelf{position:absolute; top:12%; left:5%; width:24%; height:1.4vmin; background:#B8733D; border-radius:1vmin;}
   .shelf span{position:absolute; bottom:1.2vmin; font-size:5vmin;}
   .sign{position:absolute; top:3%; left:50%; transform:translateX(-50%); background:#fff; border:.6vmin solid #F4B3C2; border-radius:2vmin; padding:.6vmin 2.4vmin; font-weight:bold; font-size:3vmin; color:#C2456B; white-space:nowrap;}
@@ -44,43 +52,83 @@
   #reaction{position:absolute; top:-4vmin; right:8%; font-size:9vmin; opacity:0; transform:scale(.3); transition:all .4s cubic-bezier(.5,1.8,.5,1);}
   #reaction.show{opacity:1; transform:scale(1);}
 
-  #bubble{position:absolute; left:30%; top:12%; width:30%; background:#fff; border-radius:3vmin; padding:1.4vmin; text-align:center; box-shadow:0 .8vmin 0 rgba(0,0,0,.08); transition:transform .5s cubic-bezier(.5,1.8,.5,1), opacity .3s; transform-origin:0% 100%;}
+  #bubble{position:absolute; left:30%; top:12%; width:30%; background:#fff; border-radius:3vmin; padding:1.4vmin; text-align:center; box-shadow:0 .8vmin 0 rgba(0,0,0,.08); transition:transform .5s cubic-bezier(.5,1.8,.5,1), opacity .3s; transform-origin:0% 100%; z-index:2;}
   #bubble::after{content:""; position:absolute; left:6%; bottom:-3vmin; border:2vmin solid transparent; border-top:3vmin solid #fff; border-left:1vmin solid transparent;}
   #bubble.hide{transform:scale(0); opacity:0;}
   #bubble .say{font-size:2.6vmin; font-weight:bold; margin-bottom:.4vmin;}
   #bubble svg{width:100%; height:auto; max-height:22vmin;}
-  #bubble .mini{display:flex; justify-content:center; gap:1vmin; margin-top:.4vmin;}
-  #bubble .mini span{width:3.2vmin; height:3.2vmin; border-radius:50%; border:.4vmin solid #eee; display:inline-block;}
 
-  #cakeWrap{position:absolute; right:4%; bottom:4%; width:44%; height:70%; display:flex; align-items:flex-end; justify-content:center;}
+  #cakeWrap{position:absolute; right:4%; bottom:4%; width:46%; height:72%; display:flex; align-items:flex-end; justify-content:center; touch-action:none;}
   #cakeWrap svg{width:100%; height:100%;}
   #cakeWrap.pop{animation:pop .45s ease-out;}
   @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08,0.94)}70%{transform:scale(.97,1.04)}100%{transform:scale(1)}}
   #cakeWrap.give{animation:give .8s ease-in forwards;}
   @keyframes give{to{transform:translateX(-70%) scale(.5); opacity:0;}}
+  #shop.smearing #cakeWrap{right:50%; transform:translateX(50%); width:80%; height:92%; transition:all .5s;}
+  #shop.smearing #customer, #shop.smearing #bubble{opacity:.25;}
+  .drop{animation:drop .5s cubic-bezier(.4,0,.6,1.4);}
+  @keyframes drop{from{transform:translateY(-140px); opacity:0}60%{opacity:1}to{transform:translateY(0); opacity:1}}
+
+  #tool{position:fixed; z-index:12; font-size:9vmin; pointer-events:none; display:none; transform:translate(-30%,-80%) rotate(-20deg); filter:drop-shadow(0 .6vmin 0 rgba(0,0,0,.25));}
+  #shaker{position:absolute; left:50%; top:4%; transform:translateX(-50%); font-size:16vmin; display:none; z-index:3; filter:drop-shadow(0 1vmin 0 rgba(0,0,0,.2));}
+  #shaker.shake{animation:shk .25s;}
+  @keyframes shk{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-62%) rotate(-25deg)}75%{transform:translateX(-38%) rotate(25deg)}}
+  #shop.shaking #cakeWrap{right:50%; transform:translateX(50%); width:70%; height:78%;}
+  #shop.shaking #customer, #shop.shaking #bubble{opacity:.25;}
 
   /* bakblad met keuzes */
-  #tray{background:linear-gradient(var(--tray),var(--tray2)); padding:1.4vmin 2vmin 2vmin; color:#fff; min-height:34vmin;}
-  #steps{display:flex; justify-content:center; gap:1.4vmin; margin-bottom:1.2vmin;}
+  #tray{background:linear-gradient(var(--tray),var(--tray2)); padding:1.4vmin 2vmin 2vmin; padding-bottom:max(2vmin, env(safe-area-inset-bottom)); color:#fff; min-height:34vmin;}
+  #steps{display:flex; justify-content:center; gap:1.4vmin; margin-bottom:1.2vmin; flex-wrap:wrap;}
   .step{display:flex; align-items:center; gap:.8vmin; padding:.6vmin 1.6vmin; border-radius:99px; background:rgba(255,255,255,.12); font-size:2.6vmin; font-weight:bold; border:0; color:#fff; cursor:pointer;}
   .step.active{background:#FFD23F; color:var(--ink);}
   .step.done{background:rgba(61,190,107,.85);}
   .step:disabled{opacity:.45; cursor:default;}
-  #question{text-align:center; font-size:3.2vmin; font-weight:bold; margin-bottom:1.2vmin;}
+  #question{text-align:center; font-size:3.4vmin; font-weight:bold; margin-bottom:1.2vmin;}
   #options{display:flex; justify-content:center; gap:1.6vmin; flex-wrap:nowrap;}
   .opt{position:relative; flex:0 1 17vmin; aspect-ratio:1/1.12; background:#fff; border-radius:2.4vmin; border:.6vmin solid #fff; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; color:var(--ink); font-weight:bold; font-size:2.3vmin; box-shadow:0 .8vmin 0 rgba(0,0,0,.25); transition:transform .12s;}
   .opt:active{transform:translateY(.6vmin); box-shadow:0 .2vmin 0 rgba(0,0,0,.25);}
   .opt svg{width:78%; height:auto;}
   .opt.chosen{border-color:#FFD23F; background:#FFF8D9;}
-  .opt.locked svg{filter:saturate(.7);}
   .opt .lock{position:absolute; top:-1.6vmin; right:-1.6vmin; font-size:5vmin; filter:drop-shadow(0 .4vmin 0 rgba(0,0,0,.3)); animation:wiggle 2.5s ease-in-out infinite;}
   @keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-14deg)}90%{transform:rotate(12deg)}95%{transform:rotate(-6deg)}}
   .opt .lbl{margin-top:.4vmin;}
+  .bar{height:4vmin; background:rgba(255,255,255,.2); border-radius:99px; overflow:hidden; max-width:70vmin; margin:1vmin auto 0; border:.5vmin solid rgba(255,255,255,.5);}
+  .bar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#FFD23F,#3DBE6B); border-radius:99px; transition:width .15s;}
+  .hint{text-align:center; font-size:2.8vmin; opacity:.9; margin-top:1vmin;}
   #serve{display:none; margin:0 auto; font-size:4.4vmin; font-weight:bold; background:var(--good); color:#fff; border:0; border-radius:99px; padding:1.6vmin 6vmin; box-shadow:0 1vmin 0 #23864A; cursor:pointer; animation:pulse 1.2s ease-in-out infinite;}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
+  /* keuken: deeg maken */
+  #kitchen{position:fixed; inset:0; z-index:15; display:none; flex-direction:column; align-items:center; justify-content:space-between; padding:3vmin 2vmin 4vmin;
+    background:linear-gradient(to bottom, transparent 70%, #C9814A 70%), repeating-linear-gradient(0deg,#E6F4F1 0 8vmin,#D4ECE7 8vmin 8.4vmin), repeating-linear-gradient(90deg,transparent 0 8vmin,#D4ECE7 8vmin 8.4vmin); background-blend-mode:normal;}
+  #kitchen.show{display:flex;}
+  #kTitle{font-size:4.6vmin; font-weight:bold; color:#4A2E78; background:#fff; border-radius:99px; padding:1vmin 4vmin; box-shadow:0 .8vmin 0 rgba(0,0,0,.1); text-align:center;}
+  #kIngr{display:flex; gap:2vmin; justify-content:center; flex-wrap:wrap; max-width:96vw;}
+  .ing{width:15vmin; height:17vmin; background:#fff; border-radius:2.4vmin; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; font-size:2.4vmin; box-shadow:0 .8vmin 0 rgba(0,0,0,.18); cursor:grab; touch-action:none; transition:opacity .3s, transform .3s;}
+  .ing .e{font-size:9vmin; line-height:1.1; pointer-events:none;}
+  .ing span{pointer-events:none;}
+  .ing.used{opacity:.25; transform:scale(.85); pointer-events:none;}
+  .ing.dragging{opacity:.3;}
+  #kBowl{position:relative; width:min(78vmin, 92vw); touch-action:none;}
+  #kBowl svg{width:100%; height:auto; display:block;}
+  #kBar{width:min(70vmin,90vw); margin:0;}
+  #kBar.dim{visibility:hidden;}
+  .flying{position:fixed; z-index:20; font-size:10vmin; pointer-events:none; line-height:1;}
+  .stream{position:fixed; z-index:19; width:3.6vmin; border-radius:0 0 2vmin 2vmin; pointer-events:none; transform-origin:top center; box-shadow:0 0 0 .3vmin rgba(0,0,0,.06);}
+  #oven{display:none; flex-direction:column; align-items:center; gap:2vmin;}
+  #oven.show{display:flex;}
+  .ovenBox{width:min(62vmin,80vw); aspect-ratio:1.25; background:linear-gradient(#F5F5F7,#D9D9E0); border-radius:3vmin; padding:3vmin; box-shadow:0 1.4vmin 0 rgba(0,0,0,.2); position:relative;}
+  .ovenBox .knobs{display:flex; gap:3vmin; justify-content:flex-end; margin-bottom:2vmin;}
+  .ovenBox .knobs i{width:5vmin; height:5vmin; border-radius:50%; background:#666; display:block; border:.6vmin solid #999;}
+  .ovenWin{background:#2A1A10; border-radius:2vmin; height:70%; position:relative; overflow:hidden; border:1vmin solid #888; box-shadow:inset 0 0 6vmin #FF8C2B;}
+  .ovenWin .tin{position:absolute; left:20%; right:20%; bottom:12%; height:22%; background:#8A8A92; border-radius:0 0 1vmin 1vmin;}
+  .ovenWin .rise{position:absolute; left:21%; right:21%; bottom:30%; height:4%; border-radius:50% 50% 0 0; transition:height 3s ease-out;}
+  .ovenWin.hot .rise{height:26%;}
+  .ovenWin .glow{position:absolute; inset:0; background:radial-gradient(circle at 50% 100%, rgba(255,140,40,.55), transparent 70%); animation:flick 1s ease-in-out infinite;}
+  @keyframes flick{50%{opacity:.6}}
+
   /* rekensom */
-  #overlay{position:fixed; inset:0; background:rgba(30,15,50,.72); display:none; align-items:center; justify-content:center; z-index:10;}
+  #overlay{position:fixed; inset:0; background:rgba(30,15,50,.72); display:none; align-items:center; justify-content:center; z-index:25;}
   #overlay.show{display:flex;}
   #mathCard{position:relative; background:#fff; border-radius:4vmin; padding:3vmin 4vmin; width:min(92vw,82vmin); text-align:center; box-shadow:0 2vmin 0 rgba(0,0,0,.25); animation:cardIn .4s cubic-bezier(.5,1.7,.5,1);}
   @keyframes cardIn{from{transform:scale(.4)}to{transform:scale(1)}}
@@ -96,32 +144,35 @@
   #dots .grp i{width:4vmin; height:4vmin; border-radius:50%; display:block;}
   #msg{min-height:4.4vmin; font-size:3.2vmin; font-weight:bold; color:#C2456B;}
   #pad{display:grid; grid-template-columns:repeat(5,1fr); gap:1.4vmin; margin-top:1vmin;}
-  #pad button{font-size:6vmin; font-weight:bold; padding:1.4vmin 0; border:0; border-radius:2vmin; background:#EDE3FA; color:#4A2E78; box-shadow:0 .7vmin 0 #C9B6EA; cursor:pointer;}
-  #pad button:active{transform:translateY(.5vmin); box-shadow:0 .2vmin 0 #C9B6EA;}
-  #pad .ok{background:var(--good); color:#fff; box-shadow:0 .7vmin 0 #23864A;}
-  #pad .del{background:#FFE0D6; color:#C2456B; box-shadow:0 .7vmin 0 #F2B8A6;}
+  #pad button, #padRow button{font-size:6vmin; font-weight:bold; padding:1.4vmin 0; border:0; border-radius:2vmin; background:#EDE3FA; color:#4A2E78; box-shadow:0 .7vmin 0 #C9B6EA; cursor:pointer;}
+  #pad button:active, #padRow button:active{transform:translateY(.5vmin); box-shadow:0 .2vmin 0 #C9B6EA;}
+  #padRow{display:grid; grid-template-columns:1fr 2fr; gap:1.4vmin; margin-top:1.4vmin;}
+  #padRow .ok{background:var(--good); color:#fff; box-shadow:0 .7vmin 0 #23864A; font-size:5vmin;}
+  #padRow .del{background:#FFE0D6; color:#C2456B; box-shadow:0 .7vmin 0 #F2B8A6; font-size:5vmin;}
   .cardBtns{display:flex; justify-content:space-between; margin-top:2vmin; gap:2vmin;}
   .smallBtn{font-size:3vmin; font-weight:bold; border:0; border-radius:99px; padding:1.2vmin 3vmin; background:#F1ECF8; color:#4A2E78; cursor:pointer;}
 
   /* start */
-  #start{position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3vmin; background:radial-gradient(circle at 50% 40%, #FFE7F0, #F7B4CB 60%, #C86A9B); text-align:center;}
+  #start{position:fixed; inset:0; z-index:30; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3vmin; background:radial-gradient(circle at 50% 40%, #FFE7F0, #F7B4CB 60%, #C86A9B); text-align:center;}
   #start h1{margin:0; font-size:8vmin; color:#7A1F4F; text-shadow:0 .6vmin 0 #fff;}
   #start .big{font-size:20vmin; animation:bob 2.4s ease-in-out infinite;}
   #start button{font-size:6vmin; font-weight:bold; background:var(--good); color:#fff; border:0; border-radius:99px; padding:2vmin 9vmin; box-shadow:0 1.2vmin 0 #23864A; cursor:pointer;}
   #start p{margin:0; font-size:3vmin; color:#7A1F4F; max-width:80vmin;}
 
-  .confetti{position:fixed; top:-3vmin; width:2vmin; height:3vmin; z-index:30; pointer-events:none; animation:fall linear forwards; border-radius:.4vmin;}
+  .confetti{position:fixed; top:-3vmin; width:2vmin; height:3vmin; z-index:40; pointer-events:none; animation:fall linear forwards; border-radius:.4vmin;}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-  .coinFly{position:fixed; z-index:30; font-size:6vmin; pointer-events:none; transition:all .9s cubic-bezier(.5,-0.4,.6,1);}
+  .coinFly{position:fixed; z-index:40; font-size:6vmin; pointer-events:none; transition:all .9s cubic-bezier(.5,-0.4,.6,1);}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="top">
     <span class="title">🧁 Jaspers Taartenbakkerij</span>
-    <span style="display:flex; gap:1.4vmin; align-items:center;">
+    <span style="display:flex; gap:1.2vmin; align-items:center;">
       <span class="pill" title="Taarten verkocht">🎂 <span id="sold">0</span></span>
       <span class="pill" title="Muntjes">🪙 <span id="coins">0</span></span>
+      <button class="iconbtn" id="installBtn" title="Installeer als app">📲</button>
+      <button class="iconbtn" id="voiceBtn" title="Taal van de stem">🗣 Auto</button>
       <button class="iconbtn" id="soundBtn" title="Geluid aan/uit">🔊</button>
     </span>
   </div>
@@ -139,6 +190,7 @@
       <div class="say" id="say">Mag ik deze taart?</div>
       <div id="wish"></div>
     </div>
+    <div id="shaker">🧂</div>
     <div id="cakeWrap"></div>
   </div>
 
@@ -146,8 +198,23 @@
     <div id="steps"></div>
     <div id="question"></div>
     <div id="options"></div>
+    <div id="special"></div>
     <button id="serve">Geef de taart! 🎁</button>
   </div>
+</div>
+
+<div id="tool">🥄</div>
+
+<div id="kitchen">
+  <div id="kTitle">Giet alles in de kom!</div>
+  <div id="kIngr"></div>
+  <div id="kBowl"></div>
+  <div id="oven">
+    <div class="ovenBox"><div class="knobs"><i></i><i></i><i></i></div>
+      <div class="ovenWin" id="ovenWin"><div class="glow"></div><div class="tin"></div><div class="rise" id="ovenRise"></div></div>
+    </div>
+  </div>
+  <div class="bar dim" id="kBar"><i id="kBarFill"></i></div>
 </div>
 
 <div id="overlay">
@@ -158,6 +225,7 @@
     <div id="dots"></div>
     <div id="msg"></div>
     <div id="pad"></div>
+    <div id="padRow"><button class="del" id="delBtn">⌫</button><button class="ok" id="okBtn">✔ Klaar</button></div>
     <div class="cardBtns">
       <button class="smallBtn" id="closeMath">✖ Terug</button>
       <button class="smallBtn" id="sayBtn">🔊 Lees voor</button>
@@ -169,131 +237,163 @@
 <div id="start">
   <div class="big">🎂</div>
   <h1>Jaspers Taartenbakkerij</h1>
-  <p>Bak de taart die de klant wil. Zit er een 🔒 op? Los dan de som op!</p>
+  <p>Maak het deeg, smeer de crème, schud de versiering en geef de klant de taart die hij wil. Zit er een 🔒 op? Los dan de som op!</p>
   <button id="startBtn">Spelen ▶</button>
 </div>
 
 <script>
-// ---------- gegevens ----------
+// ================= gegevens =================
 const STEPS = [
-  { key:'deeg', icon:'🥣', label:'Deeg', q:'Welk deeg kies je?', opts:[
-    {id:'vanille', name:'Vanille', color:'#F6D57A'},
-    {id:'choco', name:'Chocolade', color:'#8B5A2B'},
-    {id:'aardbei', name:'Aardbei', color:'#F4A3B5'},
-    {id:'bosbes', name:'Bosbes', color:'#8E7CC3', locked:true},
-    {id:'pistache', name:'Pistache', color:'#A8C97F', locked:true},
+  { key:'deeg', icon:'🥣', label:'Deeg', q:'Welk deeg maken we?', opts:[
+    {id:'vanille', name:'Vanille', color:'#F6D57A', ing:{e:'🌼', name:'Vanille', color:'#F6D57A'}},
+    {id:'choco', name:'Chocolade', color:'#8B5A2B', ing:{e:'🍫', name:'Cacao', color:'#6B3E1E'}},
+    {id:'aardbei', name:'Aardbei', color:'#F4A3B5', ing:{e:'🍓', name:'Aardbei', color:'#E63946'}},
+    {id:'bosbes', name:'Bosbes', color:'#8E7CC3', locked:true, ing:{e:'🫐', name:'Bosbes', color:'#4B3F9E'}},
+    {id:'pistache', name:'Pistache', color:'#A8C97F', locked:true, ing:{e:'🥜', name:'Pistache', color:'#7FAF4A'}},
   ]},
   { key:'lagen', icon:'🏰', label:'Hoog', q:'Hoe hoog wordt de taart?', opts:[
     {id:1, name:'1 laag'},
     {id:2, name:'2 lagen'},
     {id:3, name:'3 lagen', locked:true},
   ]},
-  { key:'glazuur', icon:'🍯', label:'Glazuur', q:'Welk glazuur gieten we erover?', opts:[
+  { key:'glazuur', icon:'🍦', label:'Crème', q:'Welke crème smeren we erop?', opts:[
     {id:'wit', name:'Room', color:'#FFF8EE'},
     {id:'choco', name:'Chocolade', color:'#5C3317'},
     {id:'roze', name:'Roze', color:'#FF8FB8'},
     {id:'blauw', name:'Blauw', color:'#6EC3F2', locked:true},
     {id:'karamel', name:'Karamel', color:'#E09A3A', locked:true},
   ]},
-  { key:'topping', icon:'🍓', label:'Versiering', q:'Wat komt er bovenop?', opts:[
-    {id:'aardbei', name:'Aardbeien'},
-    {id:'kers', name:'Kersen'},
-    {id:'chocola', name:'Chocola'},
-    {id:'ster', name:'Sterren', locked:true},
-    {id:'kaars', name:'Kaarsjes', locked:true},
+  { key:'topping', icon:'✨', label:'Versiering', q:'Wat strooien we erop?', opts:[
+    {id:'hagelslag', name:'Hagelslag', target:42, emoji:'🧂'},
+    {id:'aardbei', name:'Aardbeien', target:7, emoji:'🍓'},
+    {id:'kers', name:'Kersen', target:7, emoji:'🍒'},
+    {id:'ster', name:'Sterren', target:9, emoji:'⭐', locked:true},
+    {id:'kaars', name:'Kaarsjes', target:3, emoji:'🕯️', locked:true},
   ]},
 ];
-
-const CUSTOMERS = [
-  ['🐻','Beer Bram'],['🦊','Vos Fien'],['🐰','Konijn Lotte'],['🐸','Kikker Koen'],
-  ['🐼','Panda Pim'],['🐧','Pinguïn Pieter'],['🦁','Leeuw Lars'],['🐷','Varkentje Vivi'],
-  ['🐵','Aap Amir'],['🐯','Tijger Tess'],['🐨','Koala Kobe'],['🐶','Hond Hugo'],
-  ['🐱','Poes Mila'],['🦄','Eenhoorn Elin'],['🐲','Draak Daan'],['🦉','Uil Olivia'],
-  ['🐭','Muis Max'],['🐮','Koe Kaat'],['🐹','Hamster Hamid'],['🦒','Giraf Gijs'],
+const BASE_ING = [
+  {e:'🌾', name:'Bloem', color:'#F5F0E6'},
+  {e:'🥚', name:'Eieren', color:'#FFD966'},
+  {e:'🥛', name:'Melk', color:'#FFFFFF'},
+  {e:'🍬', name:'Suiker', color:'#FFFFFF'},
+  {e:'🧈', name:'Boter', color:'#FFE89A'},
 ];
-const GREETS = ['Hallo! Mag ik deze taart?','Hoi! Ik wil zo\'n taart!','Dag bakker! Deze graag!','Ik ben jarig! Deze taart?','Mmm, ik heb honger! Deze?'];
-const THANKS3 = ['Perfect! Precies goed!','Joepie! Wat een mooie taart!','Super! Dankjewel!'];
-const THANKS2 = ['Lekker! Bijna precies!','Mooi zo, dankjewel!'];
-const THANKS1 = ['Hihi, anders dan gedacht… maar lekker!','Oh, een verrassing! Dankjewel!'];
 
-// ---------- toestand ----------
-const save = JSON.parse(localStorage.getItem('jtb') || '{"coins":0,"sold":0,"sound":true}');
-let state = { stepIdx:0, cake:{}, order:null, customer:null, pending:null };
+// [emoji, Nederlandse naam, Engelse naam]
+const CUSTOMERS = [
+  ['🐻','Beer Bram','Bram the Bear'],['🦊','Vos Fien','Fien the Fox'],['🐰','Konijn Lotte','Lotte the Bunny'],['🐸','Kikker Koen','Koen the Frog'],
+  ['🐼','Panda Pim','Pim the Panda'],['🐧','Pinguïn Pieter','Pieter the Penguin'],['🦁','Leeuw Lars','Lars the Lion'],['🐷','Varkentje Vivi','Vivi the Piglet'],
+  ['🐵','Aap Amir','Amir the Monkey'],['🐯','Tijger Tess','Tess the Tiger'],['🐨','Koala Kobe','Kobe the Koala'],['🐶','Hond Hugo','Hugo the Dog'],
+  ['🐱','Poes Mila','Mila the Cat'],['🦄','Eenhoorn Elin','Elin the Unicorn'],['🐲','Draak Daan','Daan the Dragon'],['🦉','Uil Olivia','Olivia the Owl'],
+  ['🐭','Muis Max','Max the Mouse'],['🐮','Koe Kaat','Kaat the Cow'],['🐹','Hamster Hamid','Hamid the Hamster'],['🦒','Giraf Gijs','Gijs the Giraffe'],
+];
+const GREETS = [
+  {nl:'Hallo! Mag ik deze taart?', en:'Hello! Can I have this cake, please?'},
+  {nl:'Hoi! Ik wil zo\'n taart!', en:'Hi there! I would love a cake like this!'},
+  {nl:'Dag bakker! Deze graag!', en:'Good morning, baker! This one, please!'},
+  {nl:'Ik ben jarig! Deze taart?', en:'It\'s my birthday! Can you make this cake?'},
+  {nl:'Mmm, ik heb honger! Deze?', en:'Mmm, I\'m so hungry! This one, please?'},
+];
+const THANKS3 = [{nl:'Perfect! Precies goed!', en:'Perfect! That\'s exactly right!'},{nl:'Joepie! Wat een mooie taart!', en:'Hooray! What a beautiful cake!'},{nl:'Super! Dankjewel!', en:'Amazing! Thank you so much!'}];
+const THANKS2 = [{nl:'Lekker! Bijna precies!', en:'Yummy! Almost exactly right!'},{nl:'Mooi zo, dankjewel!', en:'Lovely, thank you!'}];
+const THANKS1 = [{nl:'Hihi, anders dan gedacht… maar lekker!', en:'Oh, that\'s a surprise! But it looks tasty!'},{nl:'Oh, een verrassing! Dankjewel!', en:'What a fun surprise! Thank you!'}];
+const PRAISE = [{nl:'Goed zo!', en:'Well done!'},{nl:'Knap gedaan!', en:'Great job!'},{nl:'Juist! Super!', en:'That\'s right! Super!'},{nl:'Wauw, helemaal goed!', en:'Wow, you got it!'}];
+
+// ================= toestand =================
+const save = Object.assign({coins:0, sold:0, sound:true, voice:'auto'}, JSON.parse(localStorage.getItem('jtb') || '{}'));
+let state = { stepIdx:0, cake:{}, order:null, customer:null, mode:'choose' };
 let lastCustomer = -1;
 
 const $ = id => document.getElementById(id);
 function persist(){ localStorage.setItem('jtb', JSON.stringify(save)); }
 function rnd(n){ return Math.floor(Math.random()*n); }
 function pick(a){ return a[rnd(a.length)]; }
-function optOf(stepKey, id){ return STEPS.find(s=>s.key===stepKey).opts.find(o=>o.id===id); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+function stepOf(key){ return STEPS.find(s=>s.key===key); }
+function optOf(key, id){ return stepOf(key).opts.find(o=>o.id===id); }
+function seeded(seed){ let s=seed; return ()=>{ s=(s*9301+49297)%233280; return s/233280; }; }
 
-// ---------- tekenen ----------
-function shade(hex, f){ // f<0 donkerder, f>0 lichter
-  const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255;
-  const t=f<0?0:255, p=Math.abs(f);
-  r=Math.round((t-r)*p+r); g=Math.round((t-g)*p+g); b=Math.round((t-b)*p+b);
-  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
-}
-function drawTopping(type, x, y, s=1){
-  const T = `transform="translate(${x} ${y}) scale(${s})"`;
+// ================= kleuren =================
+function hex2rgb(h){ const n=parseInt(h.slice(1),16); return [n>>16,(n>>8)&255,n&255]; }
+function rgb2hex(r,g,b){ return '#'+((1<<24)+(Math.round(r)<<16)+(Math.round(g)<<8)+Math.round(b)).toString(16).slice(1); }
+function mix(a,b,t){ const A=hex2rgb(a),B=hex2rgb(b); return rgb2hex(A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, A[2]+(B[2]-A[2])*t); }
+function shade(hex,f){ return f<0 ? mix(hex,'#000000',-f) : mix(hex,'#FFFFFF',f); }
+
+// ================= taart tekenen =================
+const SPRINKLE_COLS = ['#FF5D8F','#FFD23F','#3DBE6B','#3A86FF','#FF7A00','#B15EFF','#FFFFFF'];
+function drawTopping(type, x, y, s=1, i=0){
+  const T = `transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"`;
   switch(type){
     case 'aardbei': return `<g ${T}><path d="M0 12 C-10 4 -10 -6 -6 -8 C-3 -10 3 -10 6 -8 C10 -6 10 4 0 12Z" fill="#E63946" stroke="#B5212E" stroke-width="1"/><path d="M-6 -8 L-2 -13 L0 -9 L2 -13 L6 -8 Z" fill="#3A9D3A"/><circle cx="-3" cy="-2" r="1" fill="#FFE08A"/><circle cx="3" cy="0" r="1" fill="#FFE08A"/><circle cx="0" cy="5" r="1" fill="#FFE08A"/></g>`;
     case 'kers': return `<g ${T}><path d="M0 -4 C2 -12 6 -16 10 -18" stroke="#4E7D2A" stroke-width="2" fill="none"/><circle cx="0" cy="2" r="8" fill="#C1121F" stroke="#8A0D16" stroke-width="1"/><circle cx="-3" cy="-1" r="2.4" fill="#fff" opacity=".7"/></g>`;
-    case 'chocola': return `<g ${T}><rect x="-7" y="-5" width="14" height="10" rx="2" fill="#4A2A12" transform="rotate(${(x*7)%40-20})"/><rect x="-5" y="-4" width="5" height="3" rx="1" fill="#6E4422" transform="rotate(${(x*7)%40-20})"/></g>`;
+    case 'hagelslag': return `<g ${T}><rect x="-5" y="-1.7" width="10" height="3.4" rx="1.7" fill="${SPRINKLE_COLS[i%SPRINKLE_COLS.length]}" transform="rotate(${(i*47)%180})"/></g>`;
     case 'ster': return `<g ${T}><polygon points="0,-11 3,-3.5 11,-3.5 4.5,1.5 7,9.5 0,4.5 -7,9.5 -4.5,1.5 -11,-3.5 -3,-3.5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.2"/></g>`;
     case 'kaars': return `<g ${T}><rect x="-3" y="-22" width="6" height="22" rx="1.5" fill="#7FD3F7"/><rect x="-3" y="-18" width="6" height="3" fill="#fff"/><rect x="-3" y="-10" width="6" height="3" fill="#fff"/><line x1="0" y1="-22" x2="0" y2="-25" stroke="#333" stroke-width="1"/><ellipse cx="0" cy="-30" rx="3.4" ry="6" fill="#FFB703"><animate attributeName="ry" values="6;5;6.5;6" dur="0.8s" repeatCount="indefinite"/></ellipse><ellipse cx="0" cy="-29" rx="1.6" ry="3" fill="#FFF3B0"/></g>`;
   }
   return '';
 }
-
-// cake = {deeg, lagen, glazuur, topping}; geeft SVG-tekst
+function randomTopPoint(r){ // willekeurig punt in een ellips (relatief, -1..1)
+  for(;;){ const x=r()*2-1, y=r()*2-1; if(x*x+y*y<=1) return {x:x*0.74, y:y*0.62}; }
+}
+function defaultPts(type){
+  if(type==='kaars') return [{x:-0.45,y:0.1},{x:0,y:0.25},{x:0.45,y:0.1}];
+  const t = optOf('topping', type).target, r = seeded(7 + type.length*13), pts=[];
+  if(type==='hagelslag'){ for(let k=0;k<t;k++) pts.push(randomTopPoint(r)); return pts; }
+  for(let k=0;k<6;k++){ const a=k/6*Math.PI*2+0.3; pts.push({x:Math.cos(a)*0.62, y:Math.sin(a)*0.55}); }
+  pts.push({x:0,y:0});
+  if(type==='ster'){ pts.push({x:-0.3,y:-0.15},{x:0.3,y:0.15}); }
+  return pts;
+}
+const CX=150;
+function layersOf(cake){
+  const n = cake.lagen || 1, widths=[220,172,126], h = n===3?50:56, L=[];
+  let by = 266;
+  for(let i=0;i<n;i++){ const w=widths[i], rx=w/2, ry=Math.max(8,w*0.11), ty=by-h; L.push({w,rx,ry,ty,by,h}); by = ty + ry*0.3; }
+  return L;
+}
+// cake = {deeg, lagen, glazuur, topping, toppingPts}
+// opts: noHint, smear (glazuur verborgen achter masker), newFrom (index vanaf waar versiering valt)
 function cakeSVG(cake, opts={}){
-  const W=300, H=300, cx=150;
-  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-  // bord
-  s += `<ellipse cx="${cx}" cy="272" rx="138" ry="22" fill="#D9D3E8"/><ellipse cx="${cx}" cy="268" rx="132" ry="19" fill="#fff"/><ellipse cx="${cx}" cy="268" rx="100" ry="12" fill="#F3F0FA"/>`;
+  let s = `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<ellipse cx="${CX}" cy="272" rx="138" ry="22" fill="#D9D3E8"/><ellipse cx="${CX}" cy="268" rx="132" ry="19" fill="#fff"/><ellipse cx="${CX}" cy="268" rx="100" ry="12" fill="#F3F0FA"/>`;
   if(!cake.deeg){
-    if(!opts.noHint) s += `<ellipse cx="${cx}" cy="238" rx="110" ry="14" fill="none" stroke="#C9B6EA" stroke-width="3" stroke-dasharray="8 8"/><text x="${cx}" y="200" text-anchor="middle" font-size="50">🥣</text>`;
+    if(!opts.noHint) s += `<ellipse cx="${CX}" cy="238" rx="110" ry="14" fill="none" stroke="#C9B6EA" stroke-width="3" stroke-dasharray="8 8"/><text x="${CX}" y="200" text-anchor="middle" font-size="50">🥣</text>`;
     return s + `</svg>`;
   }
   const dough = optOf('deeg', cake.deeg).color;
-  const n = cake.lagen || 1;
-  const widths=[220,172,126], h = n===3?50:56;
   const glaze = cake.glazuur ? optOf('glazuur', cake.glazuur).color : null;
-  let by = 266, top = null;
-  for(let i=0;i<n;i++){
-    const w=widths[i], rx=w/2, ry=Math.max(8,w*0.11), x0=cx-rx, ty=by-h;
-    // zijkant
-    s += `<path d="M${x0} ${ty} L${x0} ${by} A${rx} ${ry} 0 0 0 ${cx+rx} ${by} L${cx+rx} ${ty} Z" fill="${dough}"/>`;
-    s += `<path d="M${x0} ${ty} L${x0} ${by} A${rx} ${ry} 0 0 0 ${cx-rx*0.55} ${by+ry*0.83} L${cx-rx*0.55} ${ty+ry*0.83} Z" fill="${shade(dough,-0.12)}" opacity=".6"/>`;
-    // vulling-streep
-    s += `<path d="M${x0} ${ty+h/2} A${rx} ${ry} 0 0 0 ${cx+rx} ${ty+h/2}" stroke="${shade(dough,0.55)}" stroke-width="5" fill="none"/>`;
-    // bovenkant
-    s += `<ellipse cx="${cx}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${shade(dough,0.18)}"/>`;
+  const L = layersOf(cake);
+  if(opts.smear) s += `<defs><mask id="smearMask" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300"><rect width="300" height="300" fill="#000"/><g id="smearPaint" fill="#fff"></g></mask></defs>`;
+  L.forEach((l,i)=>{
+    const {w,rx,ry,ty,by,h} = l, x0=CX-rx;
+    s += `<path d="M${x0} ${ty} L${x0} ${by} A${rx} ${ry} 0 0 0 ${CX+rx} ${by} L${CX+rx} ${ty} Z" fill="${dough}"/>`;
+    s += `<path d="M${x0} ${ty} L${x0} ${by} A${rx} ${ry} 0 0 0 ${CX-rx*0.55} ${by+ry*0.83} L${CX-rx*0.55} ${ty+ry*0.83} Z" fill="${shade(dough,-0.12)}" opacity=".6"/>`;
+    s += `<path d="M${x0} ${ty+h/2} A${rx} ${ry} 0 0 0 ${CX+rx} ${ty+h/2}" stroke="${shade(dough,0.55)}" stroke-width="5" fill="none"/>`;
+    s += `<ellipse cx="${CX}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${shade(dough,0.18)}"/>`;
     if(glaze){
-      // druppels
-      let d='';
+      let g='';
       const N = Math.round(w/22);
       for(let k=0;k<N;k++){
         const fx = x0+10 + k*(w-20)/(N-1||1);
-        const fy = ty + ry*Math.sqrt(Math.max(0,1-((fx-cx)/rx)**2));
+        const fy = ty + ry*Math.sqrt(Math.max(0,1-((fx-CX)/rx)**2));
         const len = 10 + Math.abs(Math.sin(k*2.3+i*1.7))*20;
-        d += `<rect x="${fx-6}" y="${fy-4}" width="12" height="${len}" fill="${glaze}"/><circle cx="${fx}" cy="${fy+len-2}" r="6.5" fill="${glaze}"/>`;
+        g += `<rect x="${fx-6}" y="${fy-4}" width="12" height="${len}" fill="${glaze}"/><circle cx="${fx}" cy="${fy+len-2}" r="6.5" fill="${glaze}"/>`;
       }
-      s += `<path d="M${x0} ${ty} A${rx} ${ry} 0 0 0 ${cx+rx} ${ty} L${cx+rx} ${ty+8} A${rx} ${ry} 0 0 1 ${x0} ${ty+8} Z" fill="${glaze}"/>` + d;
-      s += `<ellipse cx="${cx}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${glaze}"/>`;
-      s += `<ellipse cx="${cx-rx*0.35}" cy="${ty-ry*0.3}" rx="${rx*0.25}" ry="${ry*0.25}" fill="#fff" opacity=".35"/>`;
+      g = `<path d="M${x0} ${ty} A${rx} ${ry} 0 0 0 ${CX+rx} ${ty} L${CX+rx} ${ty+8} A${rx} ${ry} 0 0 1 ${x0} ${ty+8} Z" fill="${glaze}"/>` + g;
+      g += `<ellipse cx="${CX}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${glaze}"/>`;
+      g += `<ellipse cx="${CX-rx*0.35}" cy="${ty-ry*0.3}" rx="${rx*0.25}" ry="${ry*0.25}" fill="#fff" opacity=".35"/>`;
+      s += opts.smear ? `<g mask="url(#smearMask)">${g}</g>` : g;
     }
-    top = {ty, rx, ry};
-    by = ty + ry*0.3;
-  }
-  if(cake.topping && top){
-    const pts=[], count = cake.topping==='kaars' ? 3 : 7;
-    if(cake.topping==='kaars'){ pts.push([-0.45,0.1],[0,0.25],[0.45,0.1]); }
-    else { for(let k=0;k<6;k++){ const a=k/6*Math.PI*2+0.3; pts.push([Math.cos(a)*0.62, Math.sin(a)*0.55]); } pts.push([0,0]); }
-    pts.sort((a,b)=>a[1]-b[1]);
-    const sc = top.rx>90?1.25:1.05;
-    for(const [px,py] of pts) s += drawTopping(cake.topping, cx+px*top.rx, top.ty+py*top.ry, sc);
+  });
+  if(cake.topping){
+    const top = L[L.length-1];
+    const pts = (cake.toppingPts || defaultPts(cake.topping)).map((p,i)=>({...p,i}));
+    const sorted = pts.slice().sort((a,b)=>a.y-b.y);
+    const sc = cake.topping==='hagelslag' ? (top.rx>90?1.2:1) : (top.rx>90?1.25:1.05);
+    for(const p of sorted){
+      const piece = drawTopping(cake.topping, CX+p.x*top.rx, top.ty+p.y*top.ry, sc, p.i);
+      s += (opts.newFrom!==undefined && p.i>=opts.newFrom) ? `<g class="drop">${piece}</g>` : piece;
+    }
   }
   return s + `</svg>`;
 }
@@ -313,12 +413,13 @@ function optionIcon(step, o){
   if(step.key==='topping'){
     let r='';
     if(o.id==='kaars') r = drawTopping('kaars',20,48,1)+drawTopping('kaars',40,48,1);
+    else if(o.id==='hagelslag'){ const rr=seeded(3); for(let k=0;k<16;k++) r+=drawTopping('hagelslag',10+rr()*40,12+rr()*36,1.3,k); }
     else r = drawTopping(o.id,18,24,1.2)+drawTopping(o.id,40,26,1.2)+drawTopping(o.id,29,42,1.2);
     return `<svg viewBox="0 0 60 60">${r}</svg>`;
   }
 }
 
-// ---------- geluid & spraak ----------
+// ================= geluid =================
 let actx;
 function beep(freqs, dur=0.12, type='triangle', vol=0.18){
   if(!save.sound) return;
@@ -340,22 +441,54 @@ const sfx = {
   bad:()=>beep([300,220],0.18,'sawtooth',0.08),
   coin:()=>beep([988,1319],0.1,'square',0.08),
   bell:()=>beep([1318,1046],0.25,'sine',0.15),
+  pour:()=>beep([400,350,300],0.12,'sine',0.1),
+  tick:()=>beep([1200+rnd(400)],0.04,'square',0.04),
 };
-let nlVoice=null;
-function loadVoice(){ const v=speechSynthesis.getVoices(); nlVoice = v.find(x=>/^nl[-_]BE/i.test(x.lang)) || v.find(x=>/^nl/i.test(x.lang)) || null; }
-if('speechSynthesis' in window){ loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
-function speak(text){
+
+// ================= stem =================
+// Kiest de natuurlijkst klinkende stem die op het toestel staat.
+// 'auto': Nederlands als er een goede NL-stem is, anders Engels als die natuurlijker klinkt.
+let voices = {nl:null, en:null, nlScore:-9, enScore:-9};
+function voiceScore(v){
+  let s=0; const n=v.name;
+  if(/natural|neural|premium|enhanced|verbeterd|siri|online/i.test(n)) s+=4;
+  if(/google/i.test(n)) s+=2;
+  if(v.localService===false) s+=1;
+  if(/compact|espeak|desktop/i.test(n)) s-=2;
+  return s;
+}
+function loadVoices(){
+  const all = speechSynthesis.getVoices();
+  voices = {nl:null, en:null, nlScore:-9, enScore:-9};
+  for(const v of all){
+    const lang = (v.lang||'').toLowerCase().replace('_','-');
+    if(lang.startsWith('nl')){ const sc=voiceScore(v)+(lang==='nl-be'?0.5:0); if(sc>voices.nlScore){voices.nl=v; voices.nlScore=sc;} }
+    else if(lang.startsWith('en')){ const sc=voiceScore(v)+(/en-(gb|us)/.test(lang)?0.5:0); if(sc>voices.enScore){voices.en=v; voices.enScore=sc;} }
+  }
+}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function voiceLang(){
+  if(save.voice==='nl') return 'nl';
+  if(save.voice==='en') return 'en';
+  if(voices.nl && voices.nlScore>=4) return 'nl';
+  if(voices.en && voices.enScore>voices.nlScore) return 'en';
+  return voices.nl ? 'nl' : (voices.en ? 'en' : 'nl');
+}
+function speak(t){ // t = {nl, en}
   if(!save.sound || !('speechSynthesis' in window)) return;
+  const lang = voiceLang(), v = voices[lang];
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang = nlVoice?nlVoice.lang:'nl-NL'; if(nlVoice) u.voice=nlVoice; u.rate=0.9; u.pitch=1.1;
+  const u = new SpeechSynthesisUtterance(lang==='en' ? t.en : t.nl);
+  u.lang = v ? v.lang : (lang==='en'?'en-GB':'nl-NL'); if(v) u.voice = v;
+  u.rate = 0.95; u.pitch = 1.05;
   speechSynthesis.speak(u);
 }
+function custName(){ return voiceLang()==='en' ? state.customer[2] : state.customer[1]; }
 
-// ---------- klanten ----------
+// ================= klanten =================
 function newOrder(){
   const o = {};
   for(const st of STEPS) o[st.key] = pick(st.opts).id;
-  // zorg dat er vaak (niet altijd) iets met een slotje in zit
   const hasLock = STEPS.some(st=>optOf(st.key,o[st.key]).locked);
   if(!hasLock && Math.random()<0.6){ const st=pick(STEPS); o[st.key]=pick(st.opts.filter(x=>x.locked)).id; }
   return o;
@@ -365,7 +498,7 @@ function nextCustomer(){
   lastCustomer=i;
   state.customer = CUSTOMERS[i];
   state.order = newOrder();
-  state.cake = {}; state.stepIdx = 0;
+  state.cake = {}; state.stepIdx = 0; state.mode='choose';
   $('face').textContent = state.customer[0];
   $('cname').textContent = state.customer[1];
   $('reaction').className='';
@@ -376,58 +509,340 @@ function nextCustomer(){
   setTimeout(()=>{ cu.className=''; sfx.bell(); }, 150);
   setTimeout(()=>{
     const g = pick(GREETS);
-    $('say').textContent = g;
+    $('say').textContent = g.nl;
     $('wish').innerHTML = cakeSVG(state.order,{noHint:true});
     $('bubble').classList.remove('hide');
-    speak(`${state.customer[1]}: ${g}`);
+    speak({nl:`${state.customer[1]}: ${g.nl}`, en:`${state.customer[2]}: ${g.en}`});
   }, 1000);
 }
 
-// ---------- spelverloop ----------
-function renderCake(anim){
-  const w=$('cakeWrap'); w.innerHTML = cakeSVG(state.cake);
+// ================= spelverloop =================
+function renderCake(anim, opts){
+  const w=$('cakeWrap'); w.innerHTML = cakeSVG(state.cake, opts||{});
   if(anim){ w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); }
 }
 function renderTray(){
-  const st = STEPS[state.stepIdx];
-  // stappen
+  const busy = state.mode!=='choose';
   $('steps').innerHTML = STEPS.map((s,i)=>{
     const done = state.cake[s.key]!==undefined, cls = i===state.stepIdx?'active':(done?'done':'');
-    const can = i<=state.stepIdx || done || (i>0 && state.cake[STEPS[i-1].key]!==undefined);
+    const can = !busy && (i<=state.stepIdx || done || (i>0 && state.cake[STEPS[i-1].key]!==undefined));
     return `<button class="step ${cls}" data-i="${i}" ${can?'':'disabled'}>${s.icon} ${s.label}</button>`;
   }).join('');
   document.querySelectorAll('.step').forEach(b=>b.onclick=()=>{ sfx.tap(); state.stepIdx=+b.dataset.i; renderTray(); });
+  $('special').innerHTML='';
+  if(busy){ $('options').innerHTML=''; $('serve').style.display='none'; return; }
   const allDone = STEPS.every(s=>state.cake[s.key]!==undefined);
   if(state.stepIdx>=STEPS.length){
     $('question').textContent = 'Klaar? Geef de taart aan '+state.customer[1]+'!';
     $('options').innerHTML=''; $('serve').style.display='block'; return;
   }
+  const st = STEPS[state.stepIdx];
   $('serve').style.display = allDone ? 'block' : 'none';
   $('question').textContent = st.q;
   $('options').innerHTML = st.opts.map(o=>{
     const chosen = state.cake[st.key]===o.id;
-    return `<div class="opt ${chosen?'chosen':''} ${o.locked?'locked':''}" data-id="${o.id}">${o.locked?'<span class="lock">🔒</span>':''}${optionIcon(st,o)}<span class="lbl">${o.name}</span></div>`;
+    return `<div class="opt ${chosen?'chosen':''}" data-id="${o.id}">${o.locked?'<span class="lock">🔒</span>':''}${optionIcon(st,o)}<span class="lbl">${o.name}</span></div>`;
   }).join('');
   document.querySelectorAll('.opt').forEach(el=>el.onclick=()=>{
     const id = st.key==='lagen' ? +el.dataset.id : el.dataset.id;
     const o = st.opts.find(x=>x.id===id);
-    if(o.locked && state.cake[st.key]!==id){ openMath(st, o); return; }
+    if(st.key==='topping') askMotionPermission(); // moet binnen een tik gebeuren (iPad)
+    if(o.locked){ openMath(st, o); return; }
     choose(st, o);
   });
 }
 function choose(st, o){
   sfx.pop();
+  if(st.key==='deeg'){ openKitchen(o); return; }
   state.cake[st.key] = o.id;
+  if(st.key==='glazuur'){ startSmear(); return; }
+  if(st.key==='topping'){ startShake(o); return; }
   renderCake(true);
-  // naar volgende stap die nog leeg is
-  let ni = STEPS.findIndex(s=>state.cake[s.key]===undefined);
+  advance();
+}
+function advance(){
+  state.mode='choose';
+  const ni = STEPS.findIndex(s=>state.cake[s.key]===undefined);
   state.stepIdx = ni===-1 ? STEPS.length : ni;
   setTimeout(renderTray, 250);
 }
+function setSpecial(question, hint){
+  $('question').textContent = question;
+  $('special').innerHTML = `<div class="bar"><i id="sBar"></i></div><div class="hint">${hint}</div>`;
+}
+function setBar(id, p){ const b=$(id); if(b) b.style.width = Math.min(100, Math.round(p*100))+'%'; }
 
+// ---------- 1. deeg maken in de keuken ----------
+let K = null;
+function openKitchen(o){
+  state.mode='kitchen'; renderTray();
+  const ings = shuffle(BASE_ING.concat([o.ing]));
+  K = { flavor:o, ings, poured:0, blobs:[], stir:0, angle:0, phase:'pour', busy:false };
+  $('kTitle').textContent = 'Giet alles in de kom! 👇';
+  $('kIngr').style.display='flex';
+  $('kBowl').style.display='block';
+  $('oven').classList.remove('show');
+  $('kBar').classList.add('dim'); setBar('kBarFill',0);
+  $('kIngr').innerHTML = ings.map((g,i)=>`<div class="ing" data-i="${i}"><span class="e">${g.e}</span><span>${g.name}</span></div>`).join('');
+  document.querySelectorAll('.ing').forEach(el=>dragIngredient(el));
+  renderBowl();
+  $('kitchen').classList.add('show');
+  speak({nl:'Giet alle ingrediënten in de kom!', en:'Pour all the ingredients into the bowl!'});
+}
+function batterLevel(){ return K.poured / K.ings.length; }
+function renderBowl(){
+  const lv = batterLevel();
+  const ly = 96 - lv*30, rx = 70 + lv*48, ry = 13 + lv*10;
+  const p = Math.min(1, K.stir);
+  const base = K.poured ? mix('#F3E6C8', K.flavor.color, p) : '#F3E6C8';
+  let blobs='';
+  if(K.poured){
+    const a = K.angle*Math.PI/180;
+    for(const b of K.blobs){
+      const x = CX + Math.cos(b.a+a)*b.d*rx, y = ly + Math.sin(b.a+a)*b.d*ry;
+      blobs += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${b.r}" ry="${(b.r*0.55).toFixed(1)}" fill="${b.color}" opacity="${(1-p).toFixed(2)}"/>`;
+    }
+    // draaikolk
+    if(K.phase==='stir') blobs += `<path d="M${CX-rx*0.5} ${ly} a${rx*0.5} ${ry*0.5} 0 1 0 ${rx*0.5} ${-ry*0.5}" fill="none" stroke="${shade(base,0.35)}" stroke-width="3" stroke-linecap="round" transform="rotate(${K.angle%360} ${CX} ${ly}) " opacity=".7"/>`;
+  }
+  $('kBowl').innerHTML = `<svg viewBox="0 0 300 230">
+    <defs><clipPath id="bowlIn"><ellipse cx="150" cy="70" rx="122" ry="26"/></clipPath></defs>
+    <ellipse cx="150" cy="215" rx="90" ry="12" fill="rgba(0,0,0,.15)"/>
+    <path d="M18 70 Q24 205 150 210 Q276 205 282 70 Z" fill="#E9DDF8" stroke="#B9A3DD" stroke-width="3"/>
+    <path d="M40 110 Q60 180 150 188" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="150" cy="70" rx="132" ry="30" fill="#F7F1FF" stroke="#B9A3DD" stroke-width="3"/>
+    <ellipse cx="150" cy="70" rx="122" ry="26" fill="#CDBBEA"/>
+    <g clip-path="url(#bowlIn)">${K.poured?`<ellipse cx="150" cy="${ly}" rx="${rx}" ry="${ry}" fill="${base}"/>`:''}${blobs}</g>
+  </svg>`;
+}
+function dragIngredient(el){
+  let sx, sy, ghost=null, moved=false;
+  el.addEventListener('pointerdown', e=>{
+    if(K.busy || K.phase!=='pour') return;
+    e.preventDefault(); cap(el,e);
+    sx=e.clientX; sy=e.clientY; moved=false;
+    ghost = document.createElement('div'); ghost.className='flying'; ghost.textContent = K.ings[+el.dataset.i].e;
+    ghost.style.left=(e.clientX)+'px'; ghost.style.top=(e.clientY)+'px'; ghost.style.transform='translate(-50%,-50%)';
+    document.body.appendChild(ghost); el.classList.add('dragging');
+  });
+  el.addEventListener('pointermove', e=>{
+    if(!ghost) return;
+    if(Math.hypot(e.clientX-sx, e.clientY-sy)>12) moved=true;
+    ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px';
+  });
+  const end = e=>{
+    if(!ghost) return;
+    const br = $('kBowl').getBoundingClientRect();
+    const inBowl = e.clientX>br.left && e.clientX<br.right && e.clientY>br.top-br.height*0.3 && e.clientY<br.bottom;
+    el.classList.remove('dragging');
+    if(!moved || inBowl){ pour(el, ghost); }
+    else { ghost.remove(); }
+    ghost=null;
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', e=>{ if(ghost){ ghost.remove(); ghost=null; el.classList.remove('dragging'); } });
+}
+function pour(el, ghost){
+  K.busy = true;
+  const g = K.ings[+el.dataset.i];
+  el.classList.add('used');
+  const br = $('kBowl').getBoundingClientRect();
+  const tx = br.left + br.width*0.5, ty = br.top + br.height*0.02;
+  ghost.style.transition = 'left .45s ease-out, top .45s ease-out, transform .35s ease-in-out .45s';
+  requestAnimationFrame(()=>{ ghost.style.left = tx+'px'; ghost.style.top = (ty - br.height*0.18)+'px'; ghost.style.transform='translate(-50%,-50%) rotate(-120deg)'; });
+  setTimeout(()=>{
+    sfx.pour();
+    const st = document.createElement('div'); st.className='stream';
+    st.style.background = g.color; st.style.left = (tx - br.width*0.03)+'px'; st.style.top = (ty - br.height*0.08)+'px'; st.style.height='0px';
+    document.body.appendChild(st);
+    st.animate([{height:'0px'},{height:(br.height*0.3)+'px'}],{duration:350, fill:'forwards'});
+    setTimeout(()=>{
+      K.poured++;
+      for(let k=0;k<3;k++) K.blobs.push({a:Math.random()*6.28, d:Math.random()*0.65, r:10+rnd(10), color:g.color==='#FFFFFF'?'#FBFBFB':g.color});
+      renderBowl();
+    }, 350);
+    setTimeout(()=>{ st.animate([{opacity:1},{opacity:0}],{duration:250, fill:'forwards'}); ghost.style.opacity='0'; }, 900);
+    setTimeout(()=>{
+      st.remove(); ghost.remove(); K.busy=false;
+      if(K.poured===K.ings.length) startStir();
+    }, 1200);
+  }, 820);
+}
+function startStir(){
+  K.phase='stir';
+  $('kTitle').textContent = 'Roer met je vinger in de kom! 🥄';
+  $('kIngr').style.display='none';
+  $('kBar').classList.remove('dim');
+  speak({nl:'Nu goed roeren! Draai rondjes in de kom.', en:'Now stir it! Make circles in the bowl.'});
+  renderBowl();
+}
+(function stirHandlers(){
+  const bowl = $('kBowl'); let last=null, down=false;
+  bowl.addEventListener('pointerdown', e=>{ if(!K||K.phase!=='stir') return; down=true; last=[e.clientX,e.clientY]; cap(bowl,e); showTool('🥄', e); });
+  bowl.addEventListener('pointermove', e=>{
+    if(!K||K.phase!=='stir'||!down) return;
+    showTool('🥄', e);
+    const d = Math.hypot(e.clientX-last[0], e.clientY-last[1]); last=[e.clientX,e.clientY];
+    const need = bowl.getBoundingClientRect().width * 7;
+    K.stir += d/need; K.angle += d*0.6;
+    if(Math.random()<0.15) sfx.tick();
+    setBar('kBarFill', K.stir); renderBowl();
+    if(K.stir>=1){ down=false; hideTool(); bakeInOven(); }
+  });
+  const up=()=>{ down=false; hideTool(); };
+  bowl.addEventListener('pointerup', up); bowl.addEventListener('pointercancel', up);
+})();
+function bakeInOven(){
+  K.phase='oven'; sfx.good();
+  $('kTitle').textContent = 'Lekker gemengd! Nu in de oven… 🔥';
+  speak({nl:'Lekker gemengd! Nu in de oven.', en:'Nicely mixed! Into the oven it goes.'});
+  setTimeout(()=>{
+    $('kBowl').style.display='none';
+    $('oven').classList.add('show');
+    const win=$('ovenWin'), rise=$('ovenRise');
+    rise.style.background = K.flavor.color; win.classList.remove('hot'); void win.offsetWidth; win.classList.add('hot');
+    setBar('kBarFill',0);
+    let t=0; const iv = setInterval(()=>{ t+=0.1; setBar('kBarFill', t/3); if(t>=3){ clearInterval(iv); ovenDone(); } }, 100);
+  }, 900);
+}
+function ovenDone(){
+  sfx.bell();
+  $('kTitle').textContent = 'Ding! De taart is gebakken! 🎂';
+  speak({nl:'Ding! De taart is gebakken!', en:'Ding! The cake is ready!'});
+  setTimeout(()=>{
+    $('kitchen').classList.remove('show');
+    state.cake.deeg = K.flavor.id;
+    K = null;
+    renderCake(true);
+    advance();
+  }, 1300);
+}
+
+// ---------- 2. crème uitsmeren ----------
+let SM = null;
+function startSmear(){
+  state.mode='smear'; renderTray();
+  $('shop').classList.add('smearing');
+  setTimeout(()=>{
+    renderCake(false, {smear:true});
+    // punten waar crème moet komen
+    const pts=[];
+    for(const l of layersOf(state.cake)){
+      for(let x=CX-l.rx+8; x<=CX+l.rx-8; x+=13){
+        const fr = Math.sqrt(Math.max(0,1-((x-CX)/l.rx)**2));
+        for(let y=l.ty-l.ry*fr+3; y<=l.ty+l.ry*fr+8; y+=9) pts.push({x,y,hit:false});
+      }
+    }
+    SM = { pts, hit:0 };
+  }, 520);
+  setSpecial('Smeer de crème uit met je vinger! 👆', 'Wrijf over de hele taart tot hij helemaal bedekt is.');
+  speak({nl:'Smeer de crème over de taart! Wrijf met je vinger.', en:'Spread the cream all over the cake! Rub it with your finger.'});
+}
+function svgPoint(svg, e){
+  const pt = svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+(function smearHandlers(){
+  const wrap = $('cakeWrap'); let down=false;
+  const paint = e=>{
+    if(!SM) return;
+    const svg = wrap.querySelector('svg'); const g = svg && svg.querySelector('#smearPaint'); if(!g) return;
+    const p = svgPoint(svg, e);
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',p.x.toFixed(1)); c.setAttribute('cy',p.y.toFixed(1)); c.setAttribute('r','24'); g.appendChild(c);
+    for(const q of SM.pts){ if(!q.hit && (q.x-p.x)**2+(q.y-p.y)**2 < 24*24){ q.hit=true; SM.hit++; } }
+    const prog = SM.hit/SM.pts.length / 0.9;
+    setBar('sBar', prog);
+    if(Math.random()<0.12) sfx.tick();
+    if(prog>=1) finishSmear();
+  };
+  wrap.addEventListener('pointerdown', e=>{ if(state.mode!=='smear') return; down=true; cap(wrap,e); showTool('🥄',e); paint(e); });
+  wrap.addEventListener('pointermove', e=>{ if(state.mode!=='smear' || !down) return; showTool('🥄',e); paint(e); });
+  const up=()=>{ down=false; hideTool(); };
+  wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+})();
+function finishSmear(){
+  SM = null; hideTool(); sfx.good();
+  setBar('sBar',1);
+  $('question').textContent = 'Mooi gesmeerd! ✨';
+  speak({nl:'Mooi gesmeerd!', en:'Beautifully spread!'});
+  setTimeout(()=>{ $('shop').classList.remove('smearing'); renderCake(true); }, 500);
+  setTimeout(advance, 900);
+}
+
+// ---------- 3. versiering schudden ----------
+let SH = null, motionAsked = false, motionOk = false;
+function askMotionPermission(){
+  if(motionAsked) return; motionAsked = true;
+  if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){
+    DeviceMotionEvent.requestPermission().then(r=>{ motionOk = r==='granted'; }).catch(()=>{});
+  } else motionOk = true;
+}
+function startShake(o){
+  state.mode='shake'; renderTray();
+  state.cake.toppingPts = [];
+  SH = { o, target:o.target, per:Math.max(1, Math.ceil(o.target/7)), rand:Math.random, last:0 };
+  $('shop').classList.add('shaking');
+  $('shaker').textContent = o.emoji; $('shaker').style.display='block';
+  renderCake();
+  setSpecial('Schud de tablet! 📳', 'Lukt schudden niet? Wrijf dan snel heen en weer met je vinger 👆↔️');
+  speak({nl:'Schud de tablet om de versiering op de taart te strooien!', en:'Shake the tablet to sprinkle the toppings on the cake!'});
+}
+function shakeOnce(){
+  if(!SH) return;
+  const now = Date.now(); if(now - SH.last < 140) return; SH.last = now;
+  const sk=$('shaker'); sk.classList.remove('shake'); void sk.offsetWidth; sk.classList.add('shake');
+  const pts = state.cake.toppingPts, from = pts.length;
+  if(SH.o.id==='kaars'){ const fixed=defaultPts('kaars'); pts.push(fixed[from]); }
+  else for(let k=0;k<SH.per && pts.length<SH.target;k++) pts.push(randomTopPoint(SH.rand));
+  sfx.tick();
+  renderCake(false, {newFrom:from});
+  setBar('sBar', pts.length/SH.target);
+  if(pts.length>=SH.target) finishShake();
+}
+function finishShake(){
+  SH = null; sfx.good();
+  $('question').textContent = 'Wauw, wat mooi versierd! ✨';
+  speak({nl:'Wauw, wat mooi versierd!', en:'Wow, that looks amazing!'});
+  setTimeout(()=>{ $('shop').classList.remove('shaking'); $('shaker').style.display='none'; renderCake(true); }, 700);
+  setTimeout(advance, 1100);
+}
+// echte tablet-beweging
+let lastAcc=null;
+window.addEventListener('devicemotion', e=>{
+  if(!SH) return;
+  const a = e.accelerationIncludingGravity || e.acceleration; if(!a || a.x===null) return;
+  if(lastAcc){
+    const d = Math.abs(a.x-lastAcc.x)+Math.abs(a.y-lastAcc.y)+Math.abs(a.z-lastAcc.z);
+    if(d>16) shakeOnce();
+  }
+  lastAcc = {x:a.x, y:a.y, z:a.z};
+});
+// schudbeweging met de vinger: heen en weer wrijven
+(function fingerShake(){
+  let down=false, lastX=0, dir=0, travel=0;
+  document.addEventListener('pointerdown', e=>{ if(!SH) return; down=true; lastX=e.clientX; dir=0; travel=0; });
+  document.addEventListener('pointermove', e=>{
+    if(!SH || !down) return;
+    const dx = e.clientX-lastX; lastX=e.clientX;
+    if(Math.abs(dx)<1) return;
+    const nd = Math.sign(dx);
+    if(nd!==dir){ if(travel>25) shakeOnce(); travel=0; dir=nd; }
+    travel += Math.abs(dx);
+  });
+  document.addEventListener('pointerup', ()=>{ down=false; });
+})();
+
+function cap(el,e){ try{ el.setPointerCapture(e.pointerId); }catch(_){} }
+// gereedschap dat de vinger volgt
+function showTool(t, e){ const el=$('tool'); el.textContent=t; el.style.display='block'; el.style.left=e.clientX+'px'; el.style.top=e.clientY+'px'; }
+function hideTool(){ $('tool').style.display='none'; }
+
+// ---------- afleveren ----------
 function serve(){
+  state.mode='serving';
   $('serve').style.display='none';
-  $('options').innerHTML=''; $('question').textContent='';
+  $('options').innerHTML=''; $('question').textContent=''; $('special').innerHTML='';
   let match = 0; for(const s of STEPS) if(state.cake[s.key]===state.order[s.key]) match++;
   const stars = match===4?3:(match>=2?2:1);
   const coins = 5 + stars*5;
@@ -437,7 +852,7 @@ function serve(){
     $('reaction').textContent = stars===3?'😍':(stars===2?'😋':'😊');
     $('reaction').classList.add('show');
     const t = pick(stars===3?THANKS3:stars===2?THANKS2:THANKS1);
-    $('say').textContent = t;
+    $('say').textContent = t.nl;
     $('wish').innerHTML = `<div style="font-size:6vmin">${'⭐'.repeat(stars)}</div><div style="font-size:3.4vmin;font-weight:bold">+${coins} 🪙</div>`;
     speak(t);
     if(stars===3){ sfx.good(); confetti(40); }
@@ -447,7 +862,6 @@ function serve(){
   setTimeout(()=>{ $('bubble').classList.add('hide'); $('customer').className='leave'; }, 3600);
   setTimeout(nextCustomer, 4700);
 }
-
 function flyCoins(n, total){
   const target = $('coins').getBoundingClientRect();
   const from = $('customer').getBoundingClientRect();
@@ -462,7 +876,6 @@ function flyCoins(n, total){
   }
   setTimeout(()=>{ save.coins+=total; $('coins').textContent=save.coins; persist(); }, 950+n*120);
 }
-
 function confetti(n){
   const cols=['#FF7A59','#FFD23F','#3DBE6B','#6EC3F2','#C86A9B','#8E7CC3'];
   for(let i=0;i<n;i++){
@@ -473,24 +886,23 @@ function confetti(n){
   }
 }
 
-// ---------- rekensom ----------
+// ================= rekensom =================
 let math = null;
-function makeSum(){
-  // optellen, uitkomst hoogstens 20, beide getallen minstens 1
-  const total = 3 + rnd(18);          // 3..20
-  const a = 1 + rnd(total-1);         // 1..total-1
+function makeSum(){ // optellen, uitkomst hoogstens 20
+  const total = 3 + rnd(18), a = 1 + rnd(total-1);
   return [a, total-a];
 }
+function sumText(a,b){ return {nl:`Hoeveel is ${a} plus ${b}?`, en:`What is ${a} plus ${b}?`}; }
 function openMath(st, o){
   sfx.tap();
   const [a,b] = makeSum();
   math = { st, o, a, b, typed:'' };
   $('sa').textContent=a; $('sb').textContent=b; $('ans').innerHTML='&nbsp;';
-  $('msg').textContent=''; $('bigLock').textContent='🔒'; $('bigLock').style.transform='';
+  $('msg').textContent=''; $('msg').style.color=''; $('bigLock').textContent='🔒'; $('bigLock').style.transform='';
   $('dots').classList.remove('show');
   $('dots').innerHTML = dotGroup(a,'#E63946') + dotGroup(b,'#3A86FF');
   $('overlay').classList.add('show');
-  speak(`Hoeveel is ${a} plus ${b}?`);
+  speak(sumText(a,b));
 }
 function dotGroup(n,col){ let s=''; for(let i=0;i<n;i++) s+=`<i style="background:${col}"></i>`; return `<div class="grp">${s}</div>`; }
 function closeMath(){ $('overlay').classList.remove('show'); math=null; }
@@ -502,51 +914,60 @@ function typeDigit(d){
 function delDigit(){ if(!math) return; math.typed=math.typed.slice(0,-1); $('ans').innerHTML = math.typed||'&nbsp;'; }
 function checkAnswer(){
   if(!math || !math.typed) return;
-  const good = +math.typed === math.a + math.b;
-  if(good){
+  if(+math.typed === math.a + math.b){
     sfx.good(); confetti(25);
+    const p = pick(PRAISE);
     $('bigLock').textContent='🔓'; $('bigLock').style.transform='scale(1.3) rotate(-10deg)';
-    $('msg').style.color='#23864A'; $('msg').textContent = pick(['Goed zo! 🎉','Knap gedaan! 🌟','Juist! Super! 💪','Wauw, helemaal goed! 🎉']);
-    speak(`Goed zo! ${math.a} plus ${math.b} is ${math.a+math.b}!`);
+    $('msg').style.color='#23864A'; $('msg').textContent = p.nl+' 🎉';
+    const s=math.a+math.b;
+    speak({nl:`${p.nl} ${math.a} plus ${math.b} is ${s}!`, en:`${p.en} ${math.a} plus ${math.b} is ${s}!`});
     const {st,o} = math; math=null;
-    setTimeout(()=>{ $('overlay').classList.remove('show'); $('msg').style.color=''; choose(st,o); }, 1300);
+    setTimeout(()=>{ $('overlay').classList.remove('show'); choose(st,o); }, 1300);
   } else {
     sfx.bad();
     const card=$('mathCard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-    $('msg').textContent = 'Bijna! Probeer nog eens. Tel de bolletjes maar! 🔴🔵';
+    $('msg').textContent = 'Bijna! Probeer nog eens. Tel de bolletjes maar!';
+    speak({nl:'Bijna! Probeer nog eens.', en:'Almost! Try again.'});
     $('dots').classList.add('show');
     math.typed=''; setTimeout(()=>{ if(math) $('ans').innerHTML='&nbsp;'; }, 500);
   }
 }
 
-// ---------- knoppen ----------
-$('pad').innerHTML = [1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join('') ;
+// ================= knoppen =================
+$('pad').innerHTML = [1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join('');
 document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>typeDigit(b.dataset.d));
-// rij met wissen + ok
-const row = document.createElement('div'); row.style.cssText='display:grid;grid-template-columns:1fr 2fr;gap:1.4vmin;margin-top:1.4vmin';
-row.innerHTML = `<button class="del" style="font-size:5vmin">⌫</button><button class="ok" style="font-size:5vmin">✔ Klaar</button>`;
-row.querySelectorAll('button').forEach(b=>b.style.cssText+=';font-weight:bold;padding:1.4vmin 0;border:0;border-radius:2vmin;cursor:pointer');
-row.querySelector('.del').style.cssText+=';background:#FFE0D6;color:#C2456B;box-shadow:0 .7vmin 0 #F2B8A6';
-row.querySelector('.ok').style.cssText+=';background:#3DBE6B;color:#fff;box-shadow:0 .7vmin 0 #23864A';
-$('pad').after(row);
-row.querySelector('.del').onclick=delDigit;
-row.querySelector('.ok').onclick=checkAnswer;
+$('delBtn').onclick=delDigit;
+$('okBtn').onclick=checkAnswer;
 $('closeMath').onclick=closeMath;
 $('helpBtn').onclick=()=>{ sfx.tap(); $('dots').classList.toggle('show'); };
-$('sayBtn').onclick=()=>{ if(math) speak(`Hoeveel is ${math.a} plus ${math.b}?`); };
+$('sayBtn').onclick=()=>{ if(math) speak(sumText(math.a, math.b)); };
 $('serve').onclick=serve;
 document.addEventListener('keydown', e=>{
-  if(!math) return;
-  if(/^[0-9]$/.test(e.key)) typeDigit(e.key);
-  else if(e.key==='Backspace') delDigit();
-  else if(e.key==='Enter') checkAnswer();
-  else if(e.key==='Escape') closeMath();
+  if(math){
+    if(/^[0-9]$/.test(e.key)) typeDigit(e.key);
+    else if(e.key==='Backspace') delDigit();
+    else if(e.key==='Enter') checkAnswer();
+    else if(e.key==='Escape') closeMath();
+  } else if(SH && e.key===' '){ e.preventDefault(); shakeOnce(); } // spatie = schudden op de computer
 });
 function updSoundBtn(){ $('soundBtn').textContent = save.sound?'🔊':'🔇'; }
+function updVoiceBtn(){ $('voiceBtn').textContent = '🗣 ' + ({auto:'Auto', nl:'NL', en:'EN'})[save.voice]; }
 $('soundBtn').onclick=()=>{ save.sound=!save.sound; persist(); updSoundBtn(); if(!save.sound && 'speechSynthesis' in window) speechSynthesis.cancel(); };
-$('startBtn').onclick=()=>{ $('start').style.display='none'; sfx.good(); nextCustomer(); };
+$('voiceBtn').onclick=()=>{
+  save.voice = ({auto:'nl', nl:'en', en:'auto'})[save.voice]; persist(); updVoiceBtn();
+  speak({nl:'Hallo Jasper! Zo klink ik.', en:'Hello Jasper! This is how I sound.'});
+};
+$('startBtn').onclick=()=>{ $('start').style.display='none'; sfx.good(); askMotionPermission(); nextCustomer(); };
+$('coins').textContent=save.coins; $('sold').textContent=save.sold; updSoundBtn(); updVoiceBtn();
 
-$('coins').textContent=save.coins; $('sold').textContent=save.sold; updSoundBtn();
+// ================= PWA =================
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+let installEvt=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt=e; $('installBtn').style.display='inline-block'; });
+$('installBtn').onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; $('installBtn').style.display='none'; };
+window.addEventListener('appinstalled', ()=>{ $('installBtn').style.display='none'; });
 </script>
 </body>
 </html>

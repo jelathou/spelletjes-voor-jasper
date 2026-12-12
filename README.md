@@ -4,21 +4,45 @@ Een verzameling zelfgemaakte spelletjes voor Jasper.
 
 ## Spelletjes
 
-### 🧁 Jaspers Taartenbakkerij — [`taartenbakkerij/index.html`](taartenbakkerij/index.html)
+### 🧁 Jaspers Taartenbakkerij — [`taartenbakkerij/`](taartenbakkerij/index.html)
 
 Er blijven klanten (diertjes) binnenkomen die een taart bestellen. De gewenste taart staat
-als tekening in hun tekstballon, dus lezen is niet nodig. Je kiest stap voor stap:
-deeg → hoogte → glazuur → versiering, en geeft de taart dan aan de klant.
-Hoe beter de taart lijkt op de bestelling, hoe meer sterren en muntjes.
+als tekening in hun tekstballon, dus lezen is niet nodig. Per klant:
 
-- Keuzes met een 🔒 gaan pas open na een **optelsom** (uitkomst hoogstens 20).
-  Elke keer opnieuw, dus elk slotje is een nieuwe som.
+1. **Deeg maken** – kies een smaak, giet de ingrediënten in de kom (slepen of tikken),
+   roer met je vinger rondjes tot alles gemengd is, en bak de taart in de oven.
+2. **Hoogte** – 1, 2 of 3 lagen.
+3. **Crème** – kies een kleur en smeer de crème met je vinger over de hele taart.
+4. **Versiering** – kies hagelslag, aardbeien, kersen, sterren of kaarsjes en **schud de tablet**
+   om ze op de taart te strooien. Lukt schudden niet (of op de computer)? Wrijf snel heen en weer
+   met de vinger, of druk op de spatiebalk.
+5. Geef de taart aan de klant: hoe beter hij lijkt op de bestelling, hoe meer sterren en muntjes.
+
+- Keuzes met een 🔒 gaan pas open na een **optelsom** (uitkomst hoogstens 20), elke keer opnieuw.
 - Fout geantwoord? Geen straf: de kaart schudt en er verschijnen bolletjes om te tellen.
-- 🔊 Klanten en sommen worden voorgelezen (als het toestel Nederlandse spraak heeft).
-  Met de knop rechtsboven zet je geluid en spraak uit.
-- Gemaakt voor een tablet (aanraken, rechtop of liggend), maar werkt ook met muis en toetsenbord
-  (cijfers typen, Enter = klaar, Esc = terug).
-- Muntjes en verkochte taarten blijven bewaard in de browser.
+- 🔊 De klanten en sommen worden voorgelezen. Het spel kiest de natuurlijkste stem op het toestel.
+  Klinkt de Nederlandse stem robotachtig, dan spreekt het Engels als dat beter klinkt.
+  Met de knop 🗣 kies je zelf: Auto → NL → EN.
+  Tip voor iPad: download een betere stem via *Instellingen → Toegankelijkheid →
+  Gesproken materiaal → Stemmen* (kies een "Verbeterd"- of "Premium"-stem).
+- Muntjes en verkochte taarten blijven bewaard op het toestel.
 
-**Spelen:** open `taartenbakkerij/index.html` in een browser. Alles zit in dat ene bestand,
-zonder internet of installatie.
+### Als app installeren (PWA)
+
+Het spel is een PWA: met `manifest.webmanifest` en een service worker (`sw.js`) kun je het
+installeren en ook offline spelen. Daarvoor moet het wel via **https** (of `localhost`)
+geserveerd worden, bijvoorbeeld met GitHub Pages. Daarna:
+
+- **iPad (Safari):** Deel-knop → *Zet op beginscherm*.
+- **Android / Chrome / Edge:** de 📲-knop in het spel, of *App installeren* in het browsermenu.
+
+Lokaal testen op de computer:
+
+```powershell
+python -m http.server 8000
+```
+
+en open dan <http://localhost:8000/taartenbakkerij/>.
+
+Na een wijziging aan het spel: verhoog `VERSION` in `taartenbakkerij/sw.js`, zodat
+geïnstalleerde apps de nieuwe versie ophalen.
