@@ -20,9 +20,8 @@ als tekening in hun tekstballon, dus lezen is niet nodig. Per klant:
 
 - Keuzes met een 🔒 gaan pas open na een **optelsom** (uitkomst hoogstens 20), elke keer opnieuw.
 - Fout geantwoord? Geen straf: de kaart schudt en er verschijnen bolletjes om te tellen.
-- 🔊 De klanten en sommen worden voorgelezen. Het spel kiest de natuurlijkste stem op het toestel.
-  Klinkt de Nederlandse stem robotachtig, dan spreekt het Engels als dat beter klinkt.
-  Met de knop 🗣 kies je zelf: Auto → NL → EN.
+- 🔊 De klanten en sommen worden voorgelezen. De stem is standaard Nederlands.
+  Met de knop 🗣 wissel je tussen NL en EN.
   Tip voor iPad: download een betere stem via *Instellingen → Toegankelijkheid →
   Gesproken materiaal → Stemmen* (kies een "Verbeterd"- of "Premium"-stem).
 - Muntjes en verkochte taarten blijven bewaard op het toestel.

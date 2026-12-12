@@ -172,7 +172,7 @@
       <span class="pill" title="Taarten verkocht">🎂 <span id="sold">0</span></span>
       <span class="pill" title="Muntjes">🪙 <span id="coins">0</span></span>
       <button class="iconbtn" id="installBtn" title="Installeer als app">📲</button>
-      <button class="iconbtn" id="voiceBtn" title="Taal van de stem">🗣 Auto</button>
+      <button class="iconbtn" id="voiceBtn" title="Taal van de stem">🗣 NL</button>
       <button class="iconbtn" id="soundBtn" title="Geluid aan/uit">🔊</button>
     </span>
   </div>
@@ -300,7 +300,8 @@ const THANKS1 = [{nl:'Hihi, anders dan gedacht… maar lekker!', en:'Oh, that\'s
 const PRAISE = [{nl:'Goed zo!', en:'Well done!'},{nl:'Knap gedaan!', en:'Great job!'},{nl:'Juist! Super!', en:'That\'s right! Super!'},{nl:'Wauw, helemaal goed!', en:'Wow, you got it!'}];
 
 // ================= toestand =================
-const save = Object.assign({coins:0, sold:0, sound:true, voice:'auto'}, JSON.parse(localStorage.getItem('jtb') || '{}'));
+const save = Object.assign({coins:0, sold:0, sound:true, voice:'nl'}, JSON.parse(localStorage.getItem('jtb') || '{}'));
+if(save.voice!=='en') save.voice='nl'; // Nederlands is de standaard
 let state = { stepIdx:0, cake:{}, order:null, customer:null, mode:'choose' };
 let lastCustomer = -1;
 
@@ -447,7 +448,7 @@ const sfx = {
 
 // ================= stem =================
 // Kiest de natuurlijkst klinkende stem die op het toestel staat.
-// 'auto': Nederlands als er een goede NL-stem is, anders Engels als die natuurlijker klinkt.
+// Standaard Nederlands; met de knop 🗣 kan je naar Engels wisselen.
 let voices = {nl:null, en:null, nlScore:-9, enScore:-9};
 function voiceScore(v){
   let s=0; const n=v.name;
@@ -467,13 +468,7 @@ function loadVoices(){
   }
 }
 if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-function voiceLang(){
-  if(save.voice==='nl') return 'nl';
-  if(save.voice==='en') return 'en';
-  if(voices.nl && voices.nlScore>=4) return 'nl';
-  if(voices.en && voices.enScore>voices.nlScore) return 'en';
-  return voices.nl ? 'nl' : (voices.en ? 'en' : 'nl');
-}
+function voiceLang(){ return save.voice==='en' ? 'en' : 'nl'; }
 function speak(t){ // t = {nl, en}
   if(!save.sound || !('speechSynthesis' in window)) return;
   const lang = voiceLang(), v = voices[lang];
@@ -951,10 +946,10 @@ document.addEventListener('keydown', e=>{
   } else if(SH && e.key===' '){ e.preventDefault(); shakeOnce(); } // spatie = schudden op de computer
 });
 function updSoundBtn(){ $('soundBtn').textContent = save.sound?'🔊':'🔇'; }
-function updVoiceBtn(){ $('voiceBtn').textContent = '🗣 ' + ({auto:'Auto', nl:'NL', en:'EN'})[save.voice]; }
+function updVoiceBtn(){ $('voiceBtn').textContent = '🗣 ' + (save.voice==='en'?'EN':'NL'); }
 $('soundBtn').onclick=()=>{ save.sound=!save.sound; persist(); updSoundBtn(); if(!save.sound && 'speechSynthesis' in window) speechSynthesis.cancel(); };
 $('voiceBtn').onclick=()=>{
-  save.voice = ({auto:'nl', nl:'en', en:'auto'})[save.voice]; persist(); updVoiceBtn();
+  save.voice = save.voice==='en' ? 'nl' : 'en'; persist(); updVoiceBtn();
   speak({nl:'Hallo Jasper! Zo klink ik.', en:'Hello Jasper! This is how I sound.'});
 };
 $('startBtn').onclick=()=>{ $('start').style.display='none'; sfx.good(); askMotionPermission(); nextCustomer(); };
