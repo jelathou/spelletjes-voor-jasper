@@ -1230,7 +1230,7 @@ $('coins').textContent=save.coins; $('sold').textContent=save.sold; updSoundBtn(
 
 // ================= PWA =================
 if('serviceWorker' in navigator && location.protocol!=='file:'){
-  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 }
 let installEvt=null;
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt=e; $('installBtn').style.display='inline-block'; });

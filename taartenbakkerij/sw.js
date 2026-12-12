@@ -1,6 +1,6 @@
 // Service worker: bewaart het spel zodat het offline werkt.
 // Verhoog VERSION bij elke wijziging, dan halen geïnstalleerde apps de nieuwe versie op.
-const VERSION = 'taart-v5';
+const VERSION = 'taart-v6';
 const FILES = [
   './',
   './index.html',
@@ -12,7 +12,10 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // 'reload': negeer de browsercache, zodat we echt de nieuwste bestanden bewaren
+  e.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -24,12 +27,16 @@ self.addEventListener('activate', e => {
 });
 
 // Eerst het netwerk proberen (zo krijg je updates), anders de bewaarde versie.
+// 'no-cache' laat de browser altijd bij de server navragen of er iets nieuws is,
+// zodat er geen oude kopie uit de browsercache komt.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const sameOrigin = new URL(e.request.url).origin === location.origin;
+  if (!sameOrigin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then(res => {
-        if (res.ok && new URL(e.request.url).origin === location.origin) {
+        if (res.ok) {
           const copy = res.clone();
           caches.open(VERSION).then(c => c.put(e.request, copy));
         }
