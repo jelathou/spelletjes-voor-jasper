@@ -113,6 +113,7 @@
   #kBowl svg{width:100%; height:auto; display:block;}
   #kBar{width:min(70vmin,90vw); margin:0;}
   #kBar.dim{visibility:hidden;}
+  #kFx{position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:20; overflow:visible;}
   .flying{position:fixed; z-index:20; font-size:10vmin; pointer-events:none; line-height:1;}
   .stream{position:fixed; z-index:19; width:3.6vmin; border-radius:0 0 2vmin 2vmin; pointer-events:none; transform-origin:top center; box-shadow:0 0 0 .3vmin rgba(0,0,0,.06);}
   #oven{display:none; flex-direction:column; align-items:center; gap:2vmin;}
@@ -204,6 +205,7 @@
 </div>
 
 <div id="tool">🥄</div>
+<svg id="kFx" xmlns="http://www.w3.org/2000/svg"></svg>
 
 <div id="kitchen">
   <div id="kTitle">Giet alles in de kom!</div>
@@ -245,11 +247,11 @@
 // ================= gegevens =================
 const STEPS = [
   { key:'deeg', icon:'🥣', label:'Deeg', q:'Welk deeg maken we?', opts:[
-    {id:'vanille', name:'Vanille', color:'#F6D57A', ing:{e:'🌼', name:'Vanille', color:'#F6D57A'}},
-    {id:'choco', name:'Chocolade', color:'#8B5A2B', ing:{e:'🍫', name:'Cacao', color:'#6B3E1E'}},
-    {id:'aardbei', name:'Aardbei', color:'#F4A3B5', ing:{e:'🍓', name:'Aardbei', color:'#E63946'}},
-    {id:'bosbes', name:'Bosbes', color:'#8E7CC3', locked:true, ing:{e:'🫐', name:'Bosbes', color:'#4B3F9E'}},
-    {id:'pistache', name:'Pistache', color:'#A8C97F', locked:true, ing:{e:'🥜', name:'Pistache', color:'#7FAF4A'}},
+    {id:'vanille', name:'Vanille', color:'#F6D57A', ing:{e:'🌼', name:'Vanille', color:'#F6D57A', kind:'vanilla'}},
+    {id:'choco', name:'Chocolade', color:'#8B5A2B', ing:{e:'🍫', name:'Cacao', color:'#6B3E1E', kind:'cocoa'}},
+    {id:'aardbei', name:'Aardbei', color:'#F4A3B5', ing:{e:'🍓', name:'Aardbei', color:'#E63946', kind:'fruit', fruit:'aardbei'}},
+    {id:'bosbes', name:'Bosbes', color:'#8E7CC3', locked:true, ing:{e:'🫐', name:'Bosbes', color:'#4B3F9E', kind:'fruit', fruit:'bosbes'}},
+    {id:'pistache', name:'Pistache', color:'#A8C97F', locked:true, ing:{e:'🥜', name:'Pistache', color:'#7FAF4A', kind:'fruit', fruit:'pistache'}},
   ]},
   { key:'lagen', icon:'🏰', label:'Hoog', q:'Hoe hoog wordt de taart?', opts:[
     {id:1, name:'1 laag'},
@@ -272,11 +274,11 @@ const STEPS = [
   ]},
 ];
 const BASE_ING = [
-  {e:'🌾', name:'Bloem', color:'#F5F0E6'},
-  {e:'🥚', name:'Eieren', color:'#FFD966'},
-  {e:'🥛', name:'Melk', color:'#FFFFFF'},
-  {e:'🍬', name:'Suiker', color:'#FFFFFF'},
-  {e:'🧈', name:'Boter', color:'#FFE89A'},
+  {e:'🌾', name:'Bloem', color:'#F5F0E6', kind:'flour'},
+  {e:'🥚', name:'Ei', color:'#FFD966', kind:'egg'},
+  {e:'🥛', name:'Melk', color:'#FFFFFF', kind:'milk'},
+  {e:'🍚', name:'Suiker', color:'#FFFFFF', kind:'sugar'},
+  {e:'🧈', name:'Boter', color:'#FFE89A', kind:'butter'},
 ];
 
 // [emoji, Nederlandse naam, Engelse naam]
@@ -362,7 +364,7 @@ function cakeSVG(cake, opts={}){
     return s + `</svg>`;
   }
   const dough = optOf('deeg', cake.deeg).color;
-  const glaze = cake.glazuur ? optOf('glazuur', cake.glazuur).color : null;
+  const glaze = opts.glazeColor || (cake.glazuur ? optOf('glazuur', cake.glazuur).color : null);
   const L = layersOf(cake);
   if(opts.smear) s += `<defs><mask id="smearMask" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300"><rect width="300" height="300" fill="#000"/><g id="smearPaint" fill="#fff"></g></mask></defs>`;
   L.forEach((l,i)=>{
@@ -382,8 +384,9 @@ function cakeSVG(cake, opts={}){
       }
       g = `<path d="M${x0} ${ty} A${rx} ${ry} 0 0 0 ${CX+rx} ${ty} L${CX+rx} ${ty+8} A${rx} ${ry} 0 0 1 ${x0} ${ty+8} Z" fill="${glaze}"/>` + g;
       g += `<ellipse cx="${CX}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${glaze}"/>`;
-      g += `<ellipse cx="${CX-rx*0.35}" cy="${ty-ry*0.3}" rx="${rx*0.25}" ry="${ry*0.25}" fill="#fff" opacity=".35"/>`;
-      s += opts.smear ? `<g mask="url(#smearMask)">${g}</g>` : g;
+      if(!opts.glazeColor) g += `<ellipse cx="${CX-rx*0.35}" cy="${ty-ry*0.3}" rx="${rx*0.25}" ry="${ry*0.25}" fill="#fff" opacity=".35"/>`;
+      // bij smeren: het kleurvlak staat licht doorschijnend klaar, de echte crème verschijnt onder de vinger
+      s += opts.smear ? `<g opacity=".28">${g}</g><g mask="url(#smearMask)">${g}</g>` : g;
     }
   });
   if(cake.topping){
@@ -572,7 +575,7 @@ let K = null;
 function openKitchen(o){
   state.mode='kitchen'; renderTray();
   const ings = shuffle(BASE_ING.concat([o.ing]));
-  K = { flavor:o, ings, poured:0, blobs:[], stir:0, angle:0, phase:'pour', busy:false };
+  K = { flavor:o, ings, poured:0, items:[], stir:0, angle:0, phase:'pour', busy:false };
   $('kTitle').textContent = 'Giet alles in de kom! 👇';
   $('kIngr').style.display='flex';
   $('kBowl').style.display='block';
@@ -585,21 +588,41 @@ function openKitchen(o){
   speak({nl:'Giet alle ingrediënten in de kom!', en:'Pour all the ingredients into the bowl!'});
 }
 function batterLevel(){ return K.poured / K.ings.length; }
-function renderBowl(){
+function bowlGeom(){ // huidige vorm van het deegoppervlak in kom-coördinaten (viewBox 300x230)
   const lv = batterLevel();
-  const ly = 96 - lv*30, rx = 70 + lv*48, ry = 13 + lv*10;
-  const p = Math.min(1, K.stir);
-  const base = K.poured ? mix('#F3E6C8', K.flavor.color, p) : '#F3E6C8';
-  let blobs='';
-  if(K.poured){
-    const a = K.angle*Math.PI/180;
-    for(const b of K.blobs){
-      const x = CX + Math.cos(b.a+a)*b.d*rx, y = ly + Math.sin(b.a+a)*b.d*ry;
-      blobs += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${b.r}" ry="${(b.r*0.55).toFixed(1)}" fill="${b.color}" opacity="${(1-p).toFixed(2)}"/>`;
-    }
-    // draaikolk
-    if(K.phase==='stir') blobs += `<path d="M${CX-rx*0.5} ${ly} a${rx*0.5} ${ry*0.5} 0 1 0 ${rx*0.5} ${-ry*0.5}" fill="none" stroke="${shade(base,0.35)}" stroke-width="3" stroke-linecap="round" transform="rotate(${K.angle%360} ${CX} ${ly}) " opacity=".7"/>`;
+  return { ly: 96 - lv*30, rx: 70 + lv*48, ry: 13 + lv*10 };
+}
+function batterColor(){ return K.poured ? mix('#F3E6C8', K.flavor.color, Math.min(1, K.stir)) : '#F3E6C8'; }
+// tekent één ding dat in de kom ligt (plas, bergje, eigeel, boter, fruit, druppel) rond (0,0)
+function bowlItemSVG(it){
+  const s = it.size;
+  switch(it.type){
+    case 'puddle': return `<ellipse rx="${s}" ry="${s*0.45}" fill="${it.color}" opacity=".95"/>`;
+    case 'heap': return `<ellipse rx="${s}" ry="${s*0.32}" fill="${shade(it.color,-0.08)}"/><path d="M${-s} 0 Q${-s*0.35} ${-s*0.95} 0 ${-s*0.9} Q${s*0.35} ${-s*0.95} ${s} 0 Z" fill="${it.color}" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/><ellipse cx="${-s*0.25}" cy="${-s*0.55}" rx="${s*0.18}" ry="${s*0.1}" fill="#fff" opacity=".6"/>`;
+    case 'yolk': return `<ellipse rx="${s*1.6}" ry="${s*0.75}" fill="#FFFDF5" opacity=".95"/><ellipse cy="${-s*0.15}" rx="${s*0.8}" ry="${s*0.62}" fill="#FFB703"/><ellipse cx="${-s*0.25}" cy="${-s*0.4}" rx="${s*0.22}" ry="${s*0.14}" fill="#fff" opacity=".7"/>`;
+    case 'chunk': return `<g transform="rotate(${it.rot||0})"><rect x="${-s}" y="${-s*0.55}" width="${s*2}" height="${s*1.1}" rx="${s*0.25}" fill="#FFE07A" stroke="#E8C14E" stroke-width="1.5"/><rect x="${-s*0.8}" y="${-s*0.45}" width="${s*1.6}" height="${s*0.3}" rx="${s*0.15}" fill="#FFF3B8"/></g>`;
+    case 'drop': return `<ellipse rx="${s}" ry="${s*0.5}" fill="${it.color}"/>`;
+    case 'fruit': return fruitSVG(it.fruit, s/10);
   }
+  return '';
+}
+function fruitSVG(f, sc=1){
+  if(f==='aardbei') return drawTopping('aardbei',0,0,sc);
+  if(f==='bosbes') return `<g transform="scale(${sc})"><circle r="8" fill="#4B3F9E"/><circle cx="-2.5" cy="-2.5" r="2.2" fill="#8E86D6" opacity=".7"/><path d="M-2 -7 L0 -9 L2 -7" stroke="#2A2260" stroke-width="1.4" fill="none"/></g>`;
+  if(f==='pistache') return `<g transform="scale(${sc})"><ellipse rx="9" ry="6" fill="#D9C79A"/><ellipse rx="6.5" ry="4.2" fill="#8DBA55"/></g>`;
+  return '';
+}
+function renderBowl(){
+  const {ly, rx, ry} = bowlGeom();
+  const p = Math.min(1, K.stir);
+  const base = batterColor();
+  let items='';
+  const a = K.angle*Math.PI/180;
+  for(const it of K.items){
+    const x = CX + Math.cos(it.a+a)*it.d*rx, y = ly + Math.sin(it.a+a)*it.d*ry;
+    items += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" opacity="${(1-p).toFixed(2)}">${bowlItemSVG(it)}</g>`;
+  }
+  if(K.phase==='stir') items += `<path d="M${CX-rx*0.5} ${ly} a${rx*0.5} ${ry*0.5} 0 1 0 ${rx*0.5} ${-ry*0.5}" fill="none" stroke="${shade(base,0.35)}" stroke-width="3" stroke-linecap="round" transform="rotate(${K.angle%360} ${CX} ${ly})" opacity=".7"/>`;
   $('kBowl').innerHTML = `<svg viewBox="0 0 300 230">
     <defs><clipPath id="bowlIn"><ellipse cx="150" cy="70" rx="122" ry="26"/></clipPath></defs>
     <ellipse cx="150" cy="215" rx="90" ry="12" fill="rgba(0,0,0,.15)"/>
@@ -607,7 +630,7 @@ function renderBowl(){
     <path d="M40 110 Q60 180 150 188" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
     <ellipse cx="150" cy="70" rx="132" ry="30" fill="#F7F1FF" stroke="#B9A3DD" stroke-width="3"/>
     <ellipse cx="150" cy="70" rx="122" ry="26" fill="#CDBBEA"/>
-    <g clip-path="url(#bowlIn)">${K.poured?`<ellipse cx="150" cy="${ly}" rx="${rx}" ry="${ry}" fill="${base}"/>`:''}${blobs}</g>
+    <g clip-path="url(#bowlIn)">${K.poured?`<ellipse cx="150" cy="${ly}" rx="${rx}" ry="${ry}" fill="${base}"/>`:''}${items}</g>
   </svg>`;
 }
 function dragIngredient(el){
@@ -630,38 +653,262 @@ function dragIngredient(el){
     const br = $('kBowl').getBoundingClientRect();
     const inBowl = e.clientX>br.left && e.clientX<br.right && e.clientY>br.top-br.height*0.3 && e.clientY<br.bottom;
     el.classList.remove('dragging');
-    if(!moved || inBowl){ pour(el, ghost); }
-    else { ghost.remove(); }
-    ghost=null;
+    const at = {x:e.clientX, y:e.clientY};
+    ghost.remove(); ghost=null;
+    if(!moved || inBowl) pour(el, at);
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', e=>{ if(ghost){ ghost.remove(); ghost=null; el.classList.remove('dragging'); } });
 }
-function pour(el, ghost){
+
+// ---------- animatie-hulpjes (alles in schermpixels op de laag #kFx) ----------
+const NS = 'http://www.w3.org/2000/svg';
+const lerp = (a,b,t)=>a+(b-a)*t;
+const easeOut = t=>1-(1-t)*(1-t), easeIn = t=>t*t, easeInOut = t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const wait = ms=>new Promise(r=>setTimeout(r,ms));
+function tween(ms, fn, ease=x=>x){
+  return new Promise(res=>{
+    const t0 = performance.now();
+    const step = now=>{ const t = Math.min(1,(now-t0)/ms); fn(ease(t), t); if(t<1) requestAnimationFrame(step); else res(); };
+    requestAnimationFrame(step);
+  });
+}
+function fxLayer(){ const fx=$('kFx'); fx.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`); return fx; }
+function fxGroup(inner){ const g=document.createElementNS(NS,'g'); g.innerHTML=inner; fxLayer().appendChild(g); return g; }
+function place(g,x,y,rot=0,sc=1){ g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${sc.toFixed(3)})`); }
+function rotPt(px,py,rot,sc){ const r=rot*Math.PI/180; return {x:(px*Math.cos(r)-py*Math.sin(r))*sc, y:(px*Math.sin(r)+py*Math.cos(r))*sc}; }
+// schermgeometrie van de kom
+function bowlScreen(){
+  const br = $('kBowl').getBoundingClientRect(), S = br.width/300, g = bowlGeom();
+  return { br, S, mx: br.left+150*S, my: br.top+70*S, sy: br.top+g.ly*S, srx: g.rx*S, sry: g.ry*S };
+}
+function landPoint(a,d){ const b=bowlScreen(); return {x:b.mx+Math.cos(a)*d*b.srx, y:b.sy+Math.sin(a)*d*b.sry}; }
+async function moveProp(g, from, to, ms, r0=0, r1=0, sc=1, ease=easeInOut){
+  await tween(ms, t=>place(g, lerp(from.x,to.x,t), lerp(from.y,to.y,t), lerp(r0,r1,t), sc), ease);
+}
+function splash(x, y, color, n=8, S=1){
+  const g = fxGroup(''), parts=[];
+  for(let i=0;i<n;i++){
+    const c=document.createElementNS(NS,'circle'); c.setAttribute('r',(2+Math.random()*2.5)*S); c.setAttribute('fill',color); g.appendChild(c);
+    parts.push({c, vx:(Math.random()-0.5)*90*S, vy:-(40+Math.random()*60)*S});
+  }
+  tween(450, (t,raw)=>{ for(const p of parts){ p.c.setAttribute('cx', x+p.vx*raw); p.c.setAttribute('cy', y+p.vy*raw+220*S*raw*raw); p.c.setAttribute('opacity', 1-raw); } }).then(()=>g.remove());
+}
+function addItem(it){ K.items.push(it); renderBowl(); return it; }
+// kies een plek in de kom die zo ver mogelijk van wat er al ligt, zodat alles apart zichtbaar is
+function newSpot(maxD=0.6){
+  const pos = sp=>({x:Math.cos(sp.a)*sp.d, y:Math.sin(sp.a)*sp.d});
+  let best=null, bestDist=-1;
+  for(let k=0;k<12;k++){
+    const sp = {a:Math.random()*6.283, d:0.25+Math.random()*(maxD-0.25)}, p = pos(sp);
+    let near = 9;
+    for(const it of K.items){ const q = pos(it); near = Math.min(near, Math.hypot(p.x-q.x, p.y-q.y)); }
+    if(near>bestDist){ bestDist=near; best=sp; }
+  }
+  return best;
+}
+
+// ---------- de rekwisieten ----------
+const PROPS = {
+  milk: `<g><path d="M22 -20 C46 -18 46 18 26 20" stroke="#B8C9DA" stroke-width="7" fill="none"/>
+    <path d="M-22 -30 L22 -30 L28 30 Q0 38 -28 30 Z" fill="#FFFFFF" stroke="#B8C9DA" stroke-width="3"/>
+    <path d="M-22 -30 L-36 -38 L-20 -20 Z" fill="#FFFFFF" stroke="#B8C9DA" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="-24" y="-4" width="50" height="14" fill="#6EC3F2"/><text x="1" y="7" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">MELK</text></g>`,
+  egg: `<g><ellipse rx="15" ry="19" fill="#FFF1D6" stroke="#E2C99B" stroke-width="2"/><ellipse cx="-5" cy="-7" rx="4" ry="6" fill="#fff" opacity=".7"/>
+    <path class="crack" d="M-12 0 L-7 -4 L-3 1 L2 -4 L6 1 L11 -3" stroke="#9C7B4A" stroke-width="2" fill="none" opacity="0"/></g>`,
+  eggTop: `<path d="M-15 0 L-10 -4 L-5 1 L0 -4 L5 1 L10 -3 L15 0 A15 19 0 0 0 -15 0 Z" fill="#FFF1D6" stroke="#E2C99B" stroke-width="2"/>`,
+  eggBottom: `<path d="M-15 0 L-10 -4 L-5 1 L0 -4 L5 1 L10 -3 L15 0 A15 19 0 0 1 -15 0 Z" fill="#FFF1D6" stroke="#E2C99B" stroke-width="2"/><path d="M-11 1 L-7 -2 L-3 2 L1 -2 L5 2 L9 -1" fill="#FFFDF5"/>`,
+  yolk: `<g><ellipse rx="16" ry="9" fill="#FFFDF5" opacity=".95"/><circle cy="-2" r="8" fill="#FFB703"/><circle cx="-3" cy="-5" r="2.2" fill="#fff" opacity=".7"/></g>`,
+  sugarBowl: `<g><path d="M-28 -6 Q-26 22 0 24 Q26 22 28 -6 Z" fill="#F7C8D8" stroke="#D98AA6" stroke-width="2.5"/><ellipse cy="-6" rx="28" ry="7" fill="#FFFFFF" stroke="#D98AA6" stroke-width="2.5"/>
+    <ellipse cy="-8" rx="20" ry="4" fill="#F4F4F4"/><circle cx="-8" cy="-9" r="1.4" fill="#ddd"/><circle cx="6" cy="-8" r="1.4" fill="#ddd"/></g>`,
+  flourBag: `<g><path d="M-24 -32 L24 -32 L30 34 Q0 40 -30 34 Z" fill="#EFE4CF" stroke="#C9B48A" stroke-width="3"/><path d="M-24 -32 L-30 -44 L30 -44 L24 -32" fill="#E4D6B8" stroke="#C9B48A" stroke-width="3" stroke-linejoin="round"/>
+    <text y="6" font-size="11" font-weight="bold" text-anchor="middle" fill="#9C7B4A">BLOEM</text><text y="24" font-size="14" text-anchor="middle">🌾</text></g>`,
+  butter: `<g><rect x="-32" y="8" width="64" height="8" rx="3" fill="#F5F0E6" stroke="#D8CDB4" stroke-width="2"/>
+    <g class="block"><rect x="-24" y="-12" width="48" height="22" rx="5" fill="#FFE07A" stroke="#E8C14E" stroke-width="2.5"/><rect x="-19" y="-9" width="38" height="5" rx="2.5" fill="#FFF3B8"/></g></g>`,
+  vanilla: `<g><rect x="-11" y="-22" width="22" height="40" rx="6" fill="#7A4A1E" stroke="#4E2E10" stroke-width="2"/><rect x="-6" y="-32" width="12" height="11" rx="2" fill="#4E2E10"/>
+    <rect x="-11" y="-6" width="22" height="13" fill="#FFF3B8"/><text y="4" font-size="8" font-weight="bold" text-anchor="middle" fill="#7A4A1E">VAN</text></g>`,
+  cocoa: `<g><rect x="-22" y="-26" width="44" height="52" rx="5" fill="#6B3E1E" stroke="#40220C" stroke-width="2.5"/><ellipse cy="-26" rx="22" ry="5" fill="#8B5A2B" stroke="#40220C" stroke-width="2.5"/>
+    <text y="6" font-size="10" font-weight="bold" text-anchor="middle" fill="#FFE0B0">CACAO</text></g>`,
+};
+
+// ---------- uitgieten per ingrediënt ----------
+async function pour(el, at){
   K.busy = true;
   const g = K.ings[+el.dataset.i];
   el.classList.add('used');
-  const br = $('kBowl').getBoundingClientRect();
-  const tx = br.left + br.width*0.5, ty = br.top + br.height*0.02;
-  ghost.style.transition = 'left .45s ease-out, top .45s ease-out, transform .35s ease-in-out .45s';
-  requestAnimationFrame(()=>{ ghost.style.left = tx+'px'; ghost.style.top = (ty - br.height*0.18)+'px'; ghost.style.transform='translate(-50%,-50%) rotate(-120deg)'; });
-  setTimeout(()=>{
-    sfx.pour();
-    const st = document.createElement('div'); st.className='stream';
-    st.style.background = g.color; st.style.left = (tx - br.width*0.03)+'px'; st.style.top = (ty - br.height*0.08)+'px'; st.style.height='0px';
-    document.body.appendChild(st);
-    st.animate([{height:'0px'},{height:(br.height*0.3)+'px'}],{duration:350, fill:'forwards'});
-    setTimeout(()=>{
-      K.poured++;
-      for(let k=0;k<3;k++) K.blobs.push({a:Math.random()*6.28, d:Math.random()*0.65, r:10+rnd(10), color:g.color==='#FFFFFF'?'#FBFBFB':g.color});
-      renderBowl();
-    }, 350);
-    setTimeout(()=>{ st.animate([{opacity:1},{opacity:0}],{duration:250, fill:'forwards'}); ghost.style.opacity='0'; }, 900);
-    setTimeout(()=>{
-      st.remove(); ghost.remove(); K.busy=false;
-      if(K.poured===K.ings.length) startStir();
-    }, 1200);
-  }, 820);
+  const r = el.getBoundingClientRect();
+  const from = {x:r.left+r.width/2, y:r.top+r.height/2};
+  try{
+    switch(g.kind){
+      case 'milk': await pourLiquid(g, from, PROPS.milk, {x:-36,y:-38}, -78, 1.25); break;
+      case 'egg': await crackEgg(from); break;
+      case 'sugar': await pourPowder(g, from, PROPS.sugarBowl, {x:-27,y:-8}, -70, 1.15, {grain:1.6, n:70, heap:20, puff:false}); break;
+      case 'flour': await pourPowder(g, from, PROPS.flourBag, {x:-27,y:-44}, -105, 1.15, {grain:2.4, n:80, heap:26, puff:true}); break;
+      case 'cocoa': await pourPowder(g, from, PROPS.cocoa, {x:-18,y:-28}, -110, 1.0, {grain:2, n:60, heap:18, puff:true}); break;
+      case 'butter': await dropButter(from); break;
+      case 'vanilla': await pourDrops(g, from); break;
+      case 'fruit': await dropFruit(g, from); break;
+    }
+  }catch(e){ console.error(e); }
+  fxLayer().innerHTML = '';
+  K.busy = false;
+  if(K.poured===K.ings.length) startStir();
+}
+// melk: kan kantelt, een witte straal loopt in de kom en wordt een plas
+async function pourLiquid(g, from, prop, spout, tilt, size){
+  const b = bowlScreen(), S = b.S*size;
+  const jug = fxGroup(prop);
+  const hold = {x:b.mx+46*b.S, y:b.my-105*b.S};
+  await moveProp(jug, from, hold, 550, 0, 0, S);
+  await tween(450, t=>place(jug, hold.x, hold.y, tilt*t, S), easeInOut);
+  sfx.pour();
+  const sp = rotPt(spout.x, spout.y, tilt, S), sx = hold.x+sp.x, sy = hold.y+sp.y;
+  K.poured++;
+  const spot = newSpot(0.4), land = landPoint(spot.a, spot.d);
+  const stream = document.createElementNS(NS,'path');
+  stream.setAttribute('d', `M${sx} ${sy} Q${sx-8*b.S} ${sy+30*b.S} ${land.x} ${land.y}`);
+  stream.setAttribute('stroke', g.color); stream.setAttribute('stroke-width', 9*b.S); stream.setAttribute('fill','none'); stream.setAttribute('stroke-linecap','round');
+  stream.style.filter = 'drop-shadow(0 0 1px rgba(0,0,0,.25))';
+  fxLayer().appendChild(stream);
+  const len = stream.getTotalLength(); stream.setAttribute('stroke-dasharray', len); stream.setAttribute('stroke-dashoffset', len);
+  await tween(250, t=>stream.setAttribute('stroke-dashoffset', len*(1-t)));
+  const pud = addItem({type:'puddle', color:'#FFFFFF', size:4, ...spot});
+  await tween(900, t=>{ pud.size = 4+30*t; renderBowl(); if(Math.random()<0.2) splash(land.x, land.y, '#FFFFFF', 2, b.S); });
+  await tween(220, t=>stream.setAttribute('stroke-dashoffset', -len*t));
+  stream.remove();
+  await tween(350, t=>place(jug, hold.x, hold.y, tilt*(1-t), S), easeInOut);
+  await tween(350, t=>{ place(jug, hold.x+120*b.S*t, hold.y-40*b.S*t, 0, S); jug.setAttribute('opacity', 1-t); });
+}
+// ei: tik tik tegen de rand, barst, open breken, dooier valt in de kom
+async function crackEgg(from){
+  const b = bowlScreen(), S = b.S*1.3;
+  const egg = fxGroup(PROPS.egg);
+  const rim = {x:b.mx-108*b.S, y:b.my-40*b.S};
+  await moveProp(egg, from, rim, 550, 0, -20, S);
+  for(let k=0;k<2;k++){
+    await tween(140, t=>place(egg, rim.x+12*b.S*t, rim.y+16*b.S*t, -20+10*t, S), easeIn);
+    sfx.tick(); if(k===0) egg.querySelector('.crack').setAttribute('opacity','1');
+    await tween(160, t=>place(egg, rim.x+12*b.S*(1-t), rim.y+16*b.S*(1-t), -10-10*t, S), easeOut);
+  }
+  const over = {x:b.mx, y:b.my-70*b.S};
+  await moveProp(egg, rim, over, 400, -20, 0, S);
+  egg.remove();
+  const top = fxGroup(PROPS.eggTop), bot = fxGroup(PROPS.eggBottom), yolk = fxGroup(PROPS.yolk);
+  place(top, over.x, over.y, 0, S); place(bot, over.x, over.y, 0, S); place(yolk, over.x, over.y, 0, S*0.4);
+  sfx.pop();
+  K.poured++;
+  const spot = newSpot(0.5), land = landPoint(spot.a, spot.d);
+  await Promise.all([
+    tween(500, t=>{ place(top, over.x-30*b.S*t, over.y-14*b.S*t, -70*t, S); place(bot, over.x+30*b.S*t, over.y-6*b.S*t+10*b.S*t*t, 70*t, S); }, easeOut),
+    tween(520, t=>place(yolk, lerp(over.x,land.x,t), lerp(over.y+6*b.S, land.y, t), 0, S*lerp(0.5,1,t)), easeIn),
+  ]);
+  yolk.remove(); splash(land.x, land.y, '#FFFDF5', 8, b.S);
+  addItem({type:'yolk', size:10, ...spot});
+  await tween(300, t=>{ top.setAttribute('opacity',1-t); bot.setAttribute('opacity',1-t); });
+}
+// suiker / bloem / cacao: kommetje, zak of blik kantelt, korrels vallen en vormen een bergje dat blijft liggen
+async function pourPowder(g, from, prop, lip, tilt, size, o){
+  const b = bowlScreen(), S = b.S*size;
+  const cont = fxGroup(prop);
+  const hold = {x:b.mx+52*b.S, y:b.my-100*b.S};
+  await moveProp(cont, from, hold, 550, 0, 0, S);
+  await tween(450, t=>place(cont, hold.x, hold.y, tilt*t, S), easeInOut);
+  sfx.pour();
+  const lp = rotPt(lip.x, lip.y, tilt, S), lx = hold.x+lp.x, ly = hold.y+lp.y;
+  K.poured++;
+  const spot = newSpot(0.45), land = landPoint(spot.a, spot.d);
+  const heap = addItem({type:'heap', color:g.color==='#FFFFFF'?'#FAFAFA':g.color, size:2, ...spot});
+  const layer = fxGroup(''), grains=[];
+  for(let i=0;i<o.n;i++){
+    const c = document.createElementNS(NS,'circle'); c.setAttribute('r', o.grain*b.S*(0.7+Math.random()*0.6));
+    c.setAttribute('fill', g.color==='#FFFFFF' ? '#FFFFFF' : g.color); c.setAttribute('stroke', 'rgba(0,0,0,.12)'); c.setAttribute('stroke-width', 0.5);
+    c.setAttribute('opacity', 0); layer.appendChild(c);
+    grains.push({c, t0:Math.random()*0.7, dx:(Math.random()-0.5)*14*b.S + (land.x-lx), done:false});
+  }
+  const puffs=[];
+  const FALL = 0.28; // deel van de tijd dat een korrel valt
+  let landed = 0;
+  await tween(1700, (t,raw)=>{
+    for(const p of grains){
+      const lt = (raw - p.t0)/FALL;
+      if(lt<0 || p.done) continue;
+      if(lt>=1){ p.done=true; p.c.setAttribute('opacity',0); landed++; continue; }
+      p.c.setAttribute('opacity',1);
+      p.c.setAttribute('cx', lx + p.dx*lt); p.c.setAttribute('cy', ly + (land.y-ly)*lt*lt);
+    }
+    heap.size = 2 + o.heap*(landed/o.n); renderBowl();
+    if(o.puff && Math.random()<0.25 && landed>0){
+      const c=document.createElementNS(NS,'circle'); c.setAttribute('fill', g.color==='#FFFFFF'?'#FFFFFF':shade(g.color,0.5)); layer.appendChild(c);
+      puffs.push({c, x:land.x+(Math.random()-0.5)*30*b.S, y:land.y-6*b.S, born:raw});
+    }
+    for(const pf of puffs){ const a=(raw-pf.born)/0.25; if(a>1){ pf.c.setAttribute('opacity',0); continue; } pf.c.setAttribute('cx',pf.x); pf.c.setAttribute('cy',pf.y-12*b.S*a); pf.c.setAttribute('r',(4+12*a)*b.S); pf.c.setAttribute('opacity',0.55*(1-a)); }
+  });
+  layer.remove();
+  await tween(350, t=>place(cont, hold.x, hold.y, tilt*(1-t), S), easeInOut);
+  await tween(350, t=>{ place(cont, hold.x+120*b.S*t, hold.y-40*b.S*t, 0, S); cont.setAttribute('opacity', 1-t); });
+}
+// boter: blokje glijdt van het bordje en plonst in de kom
+async function dropButter(from){
+  const b = bowlScreen(), S = b.S*1.2;
+  const plate = fxGroup(PROPS.butter); const block = plate.querySelector('.block');
+  const hold = {x:b.mx+40*b.S, y:b.my-95*b.S};
+  await moveProp(plate, from, hold, 550, 0, 0, S);
+  await tween(380, t=>place(plate, hold.x, hold.y, -28*t, S), easeInOut);
+  K.poured++;
+  const spot = newSpot(0.45), land = landPoint(spot.a, spot.d);
+  // blokje loskoppelen en laten vallen
+  block.remove(); const fall = fxGroup(block.outerHTML);
+  const start = {x:hold.x-30*b.S, y:hold.y+10*b.S};
+  await tween(480, t=>place(fall, lerp(start.x,land.x,t), lerp(start.y,land.y-6*b.S,t), -28+60*t, S), easeIn);
+  sfx.pop(); splash(land.x, land.y, batterColor(), 10, b.S);
+  await tween(200, t=>fall.setAttribute('transform', `translate(${land.x} ${land.y-6*b.S}) rotate(32) scale(${S*(1+0.25*Math.sin(t*Math.PI))} ${S*(1-0.3*Math.sin(t*Math.PI))})`));
+  fall.remove();
+  addItem({type:'chunk', size:14, rot:20, ...spot});
+  await tween(350, t=>{ place(plate, hold.x+120*b.S*t, hold.y-40*b.S*t, -28*(1-t), S); plate.setAttribute('opacity', 1-t); });
+}
+// vanille: flesje kantelt, drie druppels vallen
+async function pourDrops(g, from){
+  const b = bowlScreen(), S = b.S*1.3;
+  const bottle = fxGroup(PROPS.vanilla);
+  const hold = {x:b.mx+30*b.S, y:b.my-100*b.S};
+  await moveProp(bottle, from, hold, 550, 0, 0, S);
+  await tween(400, t=>place(bottle, hold.x, hold.y, -140*t, S), easeInOut);
+  const tip = rotPt(0, -32, -140, S), tx = hold.x+tip.x, ty = hold.y+tip.y;
+  K.poured++;
+  for(let k=0;k<3;k++){
+    const spot = newSpot(0.4), land = landPoint(spot.a, spot.d);
+    const drop = fxGroup(`<path d="M0 -7 Q6 2 0 6 Q-6 2 0 -7 Z" fill="#7A4A1E"/>`);
+    await tween(150, t=>place(drop, tx, ty, 0, S*t));
+    await tween(380, t=>place(drop, lerp(tx,land.x,t), lerp(ty,land.y,t), 0, S), easeIn);
+    drop.remove(); sfx.tick(); splash(land.x, land.y, '#7A4A1E', 4, b.S);
+    addItem({type:'drop', color:'#7A4A1E', size:4, ...spot});
+  }
+  addItem({type:'puddle', color:'#F6D57A', size:22, ...newSpot(0.2)});
+  await tween(350, t=>place(bottle, hold.x, hold.y, -140*(1-t), S), easeInOut);
+  await tween(300, t=>{ place(bottle, hold.x+120*b.S*t, hold.y-40*b.S*t, 0, S); bottle.setAttribute('opacity',1-t); });
+}
+// fruit: een handvol stukjes valt een voor een in de kom
+async function dropFruit(g, from){
+  const b = bowlScreen(), S = b.S*1.4;
+  K.poured++;
+  const n = 5;
+  const jobs = [];
+  for(let k=0;k<n;k++){
+    jobs.push((async()=>{
+      await wait(k*180);
+      const spot = newSpot(0.55), land = landPoint(spot.a, spot.d);
+      const f = fxGroup(fruitSVG(g.fruit, 1));
+      const st = {x:from.x+(Math.random()-0.5)*30, y:from.y};
+      const top = {x:land.x+(Math.random()-0.5)*20*b.S, y:b.my-130*b.S};
+      await tween(380, t=>place(f, lerp(st.x,top.x,t), lerp(st.y,top.y,t), 0, S), easeOut);
+      const spin = (Math.random()-0.5)*240;
+      await tween(420, t=>place(f, lerp(top.x,land.x,t), lerp(top.y,land.y,t), spin*t, S), easeIn);
+      f.remove(); sfx.pop(); splash(land.x, land.y, batterColor(), 6, b.S);
+      addItem({type:'fruit', fruit:g.fruit, size:11, ...spot});
+    })());
+  }
+  await Promise.all(jobs);
+  await wait(200);
 }
 function startStir(){
   K.phase='stir';
@@ -715,23 +962,41 @@ function ovenDone(){
 
 // ---------- 2. crème uitsmeren ----------
 let SM = null;
+const SMEAR_RES = 150; // resolutie van het kleurvlak (pixels), genoeg voor een nauwkeurige telling
 function startSmear(){
   state.mode='smear'; renderTray();
   $('shop').classList.add('smearing');
   setTimeout(()=>{
     renderCake(false, {smear:true});
-    // punten waar crème moet komen
-    const pts=[];
-    for(const l of layersOf(state.cake)){
-      for(let x=CX-l.rx+8; x<=CX+l.rx-8; x+=13){
-        const fr = Math.sqrt(Math.max(0,1-((x-CX)/l.rx)**2));
-        for(let y=l.ty-l.ry*fr+3; y<=l.ty+l.ry*fr+8; y+=9) pts.push({x,y,hit:false});
-      }
-    }
-    SM = { pts, hit:0 };
+    // "alfakanaal": teken de taart met de crème in pure magenta en onthoud welke pixels zichtbaar crème zijn.
+    // Zo tellen druppels mee en stukken achter een hogere laag niet.
+    const N = SMEAR_RES;
+    const svg = cakeSVG({...state.cake, topping:null}, {glazeColor:'#FF00FF', noHint:true}).replace('<svg ', `<svg width="${N}" height="${N}" `);
+    const img = new Image();
+    img.onload = ()=>{
+      const cv = document.createElement('canvas'); cv.width=cv.height=N;
+      const cx = cv.getContext('2d'); cx.drawImage(img,0,0,N,N);
+      const region = new Uint8Array(N*N); let total=0;
+      try{
+        const d = cx.getImageData(0,0,N,N).data;
+        for(let i=0;i<N*N;i++){ const r=d[i*4],g=d[i*4+1],b=d[i*4+2],a=d[i*4+3]; if(a>200 && r>200 && g<70 && b>200){ region[i]=1; total++; } }
+      }catch(_){ total = smearRegionFallback(region, N); }
+      SM = { region, total, painted:new Uint8Array(N*N), hit:0 };
+    };
+    img.onerror = ()=>{ const region=new Uint8Array(N*N); SM = { region, total:smearRegionFallback(region,N), painted:new Uint8Array(N*N), hit:0 }; };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }, 520);
-  setSpecial('Smeer de crème uit met je vinger! 👆', 'Wrijf over de hele taart tot hij helemaal bedekt is.');
+  setSpecial('Kleur de crème in met je vinger! 👆', 'Kleur het lichte vlak in. Bij 90% is de taart klaar.');
   speak({nl:'Smeer de crème over de taart! Wrijf met je vinger.', en:'Spread the cream all over the cake! Rub it with your finger.'});
+}
+// reserve: als de browser het plaatje niet laat uitlezen, benader het kleurvlak met de bovenkant van elke laag
+function smearRegionFallback(region, N){
+  let total=0; const k=300/N;
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    const X=x*k, Y=y*k;
+    if(layersOf(state.cake).some(l=>((X-CX)/l.rx)**2+((Y-l.ty)/l.ry)**2<=1)){ region[y*N+x]=1; total++; }
+  }
+  return total;
 }
 function svgPoint(svg, e){
   const pt = svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
@@ -745,8 +1010,16 @@ function svgPoint(svg, e){
     const p = svgPoint(svg, e);
     const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
     c.setAttribute('cx',p.x.toFixed(1)); c.setAttribute('cy',p.y.toFixed(1)); c.setAttribute('r','24'); g.appendChild(c);
-    for(const q of SM.pts){ if(!q.hit && (q.x-p.x)**2+(q.y-p.y)**2 < 24*24){ q.hit=true; SM.hit++; } }
-    const prog = SM.hit/SM.pts.length / 0.9;
+    // tel nieuw ingekleurde pixels binnen het kleurvlak
+    const N = SMEAR_RES, k = N/300, R = Math.ceil(24*k), px = Math.round(p.x*k), py = Math.round(p.y*k);
+    for(let y=Math.max(0,py-R); y<=Math.min(N-1,py+R); y++){
+      for(let x=Math.max(0,px-R); x<=Math.min(N-1,px+R); x++){
+        if((x-px)**2+(y-py)**2 > R*R) continue;
+        const i = y*N+x;
+        if(SM.region[i] && !SM.painted[i]){ SM.painted[i]=1; SM.hit++; }
+      }
+    }
+    const prog = SM.total ? SM.hit/SM.total / 0.9 : 0;   // 90% ingekleurd = klaar
     setBar('sBar', prog);
     if(Math.random()<0.12) sfx.tick();
     if(prog>=1) finishSmear();

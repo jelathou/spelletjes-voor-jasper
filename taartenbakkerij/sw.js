@@ -1,6 +1,6 @@
 // Service worker: bewaart het spel zodat het offline werkt.
 // Verhoog VERSION bij elke wijziging, dan halen geïnstalleerde apps de nieuwe versie op.
-const VERSION = 'taart-v3';
+const VERSION = 'taart-v5';
 const FILES = [
   './',
   './index.html',

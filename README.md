@@ -9,10 +9,14 @@ Een verzameling zelfgemaakte spelletjes voor Jasper.
 Er blijven klanten (diertjes) binnenkomen die een taart bestellen. De gewenste taart staat
 als tekening in hun tekstballon, dus lezen is niet nodig. Per klant:
 
-1. **Deeg maken** – kies een smaak, giet de ingrediënten in de kom (slepen of tikken),
-   roer met je vinger rondjes tot alles gemengd is, en bak de taart in de oven.
+1. **Deeg maken** – kies een smaak en sleep (of tik) elk ingrediënt naar de kom. Elk heeft
+   een eigen animatie: de melkkan giet een straal, het ei wordt tegen de rand kapot getikt en
+   opengebroken, suiker, bloem en cacao vallen uit een kommetje/zak/blik en blijven als bergje
+   liggen, de boter glijdt van het bordje, vanille druppelt en fruit plonst erin.
+   Roer daarna met je vinger rondjes tot alles gemengd is, en bak de taart in de oven.
 2. **Hoogte** – 1, 2 of 3 lagen.
-3. **Crème** – kies een kleur en smeer de crème met je vinger over de hele taart.
+3. **Crème** – kies een kleur en kleur het lichte vlak op de taart in met je vinger.
+   Bij 90% ingekleurd telt het als klaar en wordt de rest automatisch bedekt.
 4. **Versiering** – kies hagelslag, aardbeien, kersen, sterren of kaarsjes en **schud de tablet**
    om ze op de taart te strooien. Lukt schudden niet (of op de computer)? Wrijf snel heen en weer
    met de vinger, of druk op de spatiebalk.
