@@ -65,7 +65,7 @@
   #cakeWrap.give{animation:give .8s ease-in forwards;}
   @keyframes give{to{transform:translateX(-70%) scale(.5); opacity:0;}}
   #shop.smearing #cakeWrap{right:50%; transform:translateX(50%); width:80%; height:92%; transition:all .5s;}
-  #shop.smearing #customer, #shop.smearing #bubble{opacity:.25;}
+  #shop.smearing #customer, #shop.smearing #bubble{opacity:0; pointer-events:none;}
   .drop{animation:drop .5s cubic-bezier(.4,0,.6,1.4);}
   @keyframes drop{from{transform:translateY(-140px); opacity:0}60%{opacity:1}to{transform:translateY(0); opacity:1}}
 
@@ -74,7 +74,7 @@
   #shaker.shake{animation:shk .25s;}
   @keyframes shk{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-62%) rotate(-25deg)}75%{transform:translateX(-38%) rotate(25deg)}}
   #shop.shaking #cakeWrap{right:50%; transform:translateX(50%); width:70%; height:78%;}
-  #shop.shaking #customer, #shop.shaking #bubble{opacity:.25;}
+  #shop.shaking #customer, #shop.shaking #bubble{opacity:0; pointer-events:none;}
 
   /* bakblad met keuzes */
   #tray{background:linear-gradient(var(--tray),var(--tray2)); padding:1.4vmin 2vmin 2vmin; padding-bottom:max(2vmin, env(safe-area-inset-bottom)); color:#fff; min-height:34vmin;}
@@ -116,16 +116,13 @@
   #kFx{position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:20; overflow:visible;}
   .flying{position:fixed; z-index:20; font-size:10vmin; pointer-events:none; line-height:1;}
   .stream{position:fixed; z-index:19; width:3.6vmin; border-radius:0 0 2vmin 2vmin; pointer-events:none; transform-origin:top center; box-shadow:0 0 0 .3vmin rgba(0,0,0,.06);}
-  #oven{display:none; flex-direction:column; align-items:center; gap:2vmin;}
-  #oven.show{display:flex;}
-  .ovenBox{width:min(62vmin,80vw); aspect-ratio:1.25; background:linear-gradient(#F5F5F7,#D9D9E0); border-radius:3vmin; padding:3vmin; box-shadow:0 1.4vmin 0 rgba(0,0,0,.2); position:relative;}
-  .ovenBox .knobs{display:flex; gap:3vmin; justify-content:flex-end; margin-bottom:2vmin;}
-  .ovenBox .knobs i{width:5vmin; height:5vmin; border-radius:50%; background:#666; display:block; border:.6vmin solid #999;}
-  .ovenWin{background:#2A1A10; border-radius:2vmin; height:70%; position:relative; overflow:hidden; border:1vmin solid #888; box-shadow:inset 0 0 6vmin #FF8C2B;}
-  .ovenWin .tin{position:absolute; left:20%; right:20%; bottom:12%; height:22%; background:#8A8A92; border-radius:0 0 1vmin 1vmin;}
-  .ovenWin .rise{position:absolute; left:21%; right:21%; bottom:30%; height:4%; border-radius:50% 50% 0 0; transition:height 3s ease-out;}
-  .ovenWin.hot .rise{height:26%;}
-  .ovenWin .glow{position:absolute; inset:0; background:radial-gradient(circle at 50% 100%, rgba(255,140,40,.55), transparent 70%); animation:flick 1s ease-in-out infinite;}
+  #kRow{display:none; align-items:flex-end; justify-content:center; gap:5vmin; width:100%;}
+  #kRow.show{display:flex;}
+  #kTin{width:min(34vmin,38vw); touch-action:none; cursor:grab; position:relative; z-index:16;}
+  #kTin svg, #oven svg{width:100%; height:auto; display:block;}
+  #oven{width:min(52vmin,52vw); display:none;}
+  #oven.show{display:block;}
+  #kBowl.small{width:min(52vmin,62vw); cursor:grab;}
   @keyframes flick{50%{opacity:.6}}
 
   /* rekensom */
@@ -212,18 +209,14 @@
   <div id="kTitle">Giet alles in de kom!</div>
   <div id="kIngr"></div>
   <div id="kBowl"></div>
-  <div id="oven">
-    <div class="ovenBox"><div class="knobs"><i></i><i></i><i></i></div>
-      <div class="ovenWin" id="ovenWin"><div class="glow"></div><div class="tin"></div><div class="rise" id="ovenRise"></div></div>
-    </div>
-  </div>
+  <div id="kRow"><div id="kTin"></div><div id="oven"></div></div>
   <div class="bar dim" id="kBar"><i id="kBarFill"></i></div>
 </div>
 
 <div id="overlay">
   <div id="mathCard">
     <span class="bigLock" id="bigLock">🔒</span>
-    <div class="head">Los de som op om het slotje te openen!</div>
+    <div class="head" id="mathHead">Los de som op om het slotje te openen!</div>
     <div id="sum"><span id="sa">3</span> + <span id="sb">4</span> = <span class="ans" id="ans">&nbsp;</span></div>
     <div id="dots"></div>
     <div id="msg"></div>
@@ -242,7 +235,7 @@
   <h1>Jaspers Taartenbakkerij</h1>
   <p>Maak het deeg, smeer de crème, schud de versiering en geef de klant de taart die hij wil. Zit er een 🔒 op? Los dan de som op!</p>
   <button id="startBtn">Spelen ▶</button>
-  <div id="ver">versie 8 · ei tikt op de kom</div>
+  <div id="ver">versie 9 · bakvorm en oven</div>
 </div>
 
 <script>
@@ -292,11 +285,11 @@ const CUSTOMERS = [
   ['🐭','Muis Max','Max the Mouse'],['🐮','Koe Kaat','Kaat the Cow'],['🐹','Hamster Hamid','Hamid the Hamster'],['🦒','Giraf Gijs','Gijs the Giraffe'],
 ];
 const GREETS = [
-  {nl:'Hallo! Mag ik deze taart?', en:'Hello! Can I have this cake, please?'},
-  {nl:'Hoi! Ik wil zo\'n taart!', en:'Hi there! I would love a cake like this!'},
-  {nl:'Dag bakker! Deze graag!', en:'Good morning, baker! This one, please!'},
-  {nl:'Ik ben jarig! Deze taart?', en:'It\'s my birthday! Can you make this cake?'},
-  {nl:'Mmm, ik heb honger! Deze?', en:'Mmm, I\'m so hungry! This one, please?'},
+  {nl:'Hallo! Kan jij deze taart voor mij bakken, alsjeblief?', en:'Hello! Could you bake this cake for me, please?'},
+  {nl:'Dag bakker! Wil jij deze taart voor mij maken, alsjeblief?', en:'Good morning, baker! Would you make this cake for me, please?'},
+  {nl:'Hoi! Zou jij zo\'n taart voor mij willen bakken, alsjeblief?', en:'Hi there! Would you like to bake a cake like this for me, please?'},
+  {nl:'Ik ben jarig! Kan jij deze taart voor mij bakken, alsjeblief?', en:'It\'s my birthday! Could you bake this cake for me, please?'},
+  {nl:'Goeiedag! Mag ik deze taart bestellen, alsjeblief?', en:'Hello! May I order this cake, please?'},
 ];
 const THANKS3 = [{nl:'Perfect! Precies goed!', en:'Perfect! That\'s exactly right!'},{nl:'Joepie! Wat een mooie taart!', en:'Hooray! What a beautiful cake!'},{nl:'Super! Dankjewel!', en:'Amazing! Thank you so much!'}];
 const THANKS2 = [{nl:'Lekker! Bijna precies!', en:'Yummy! Almost exactly right!'},{nl:'Mooi zo, dankjewel!', en:'Lovely, thank you!'}];
@@ -580,11 +573,12 @@ let K = null;
 function openKitchen(o){
   state.mode='kitchen'; renderTray();
   const ings = shuffle(BASE_ING.concat([o.ing]));
-  K = { flavor:o, ings, poured:0, items:[], stir:0, angle:0, phase:'pour', busy:false };
+  K = { flavor:o, ings, poured:0, items:[], stir:0, angle:0, phase:'pour', busy:false, drain:0 };
   $('kTitle').textContent = 'Giet alles in de kom! 👇';
   $('kIngr').style.display='flex';
-  $('kBowl').style.display='block';
-  $('oven').classList.remove('show');
+  const bw=$('kBowl'); bw.getAnimations().forEach(a=>a.cancel()); bw.style.display='block'; bw.style.transform=''; bw.classList.remove('small');
+  $('oven').classList.remove('show'); $('kRow').classList.remove('show');
+  $('kTin').style.visibility='visible'; $('kTin').style.transform='';
   $('kBar').classList.add('dim'); setBar('kBarFill',0);
   $('kIngr').innerHTML = ings.map((g,i)=>`<div class="ing" data-i="${i}"><span class="e">${g.e}</span><span>${g.name}</span></div>`).join('');
   document.querySelectorAll('.ing').forEach(el=>dragIngredient(el));
@@ -594,7 +588,7 @@ function openKitchen(o){
 }
 function batterLevel(){ return K.poured / K.ings.length; }
 function bowlGeom(){ // huidige vorm van het deegoppervlak in kom-coördinaten (viewBox 300x230)
-  const lv = batterLevel();
+  const lv = batterLevel() * (1 - (K.drain||0));
   return { ly: 96 - lv*30, rx: 70 + lv*48, ry: 13 + lv*10 };
 }
 function batterColor(){ return K.poured ? mix('#F3E6C8', K.flavor.color, Math.min(1, K.stir)) : '#F3E6C8'; }
@@ -934,23 +928,170 @@ function startStir(){
     K.stir += d/need; K.angle += d*0.6;
     if(Math.random()<0.15) sfx.tick();
     setBar('kBarFill', K.stir); renderBowl();
-    if(K.stir>=1){ down=false; hideTool(); bakeInOven(); }
+    if(K.stir>=1){ down=false; hideTool(); startToTin(); }
   });
   const up=()=>{ down=false; hideTool(); };
   bowl.addEventListener('pointerup', up); bowl.addEventListener('pointercancel', up);
 })();
-function bakeInOven(){
-  K.phase='oven'; sfx.good();
-  $('kTitle').textContent = 'Lekker gemengd! Nu in de oven… 🔥';
-  speak({nl:'Lekker gemengd! Nu in de oven.', en:'Nicely mixed! Into the oven it goes.'});
-  setTimeout(()=>{
-    $('kBowl').style.display='none';
-    $('oven').classList.add('show');
-    const win=$('ovenWin'), rise=$('ovenRise');
-    rise.style.background = K.flavor.color; win.classList.remove('hot'); void win.offsetWidth; win.classList.add('hot');
-    setBar('kBarFill',0);
-    let t=0; const iv = setInterval(()=>{ t+=0.1; setBar('kBarFill', t/3); if(t>=3){ clearInterval(iv); ovenDone(); } }, 100);
-  }, 900);
+// ---------- bakvorm en oven ----------
+function tinInner(level, risen, color){
+  let s = `<ellipse cx="100" cy="112" rx="92" ry="14" fill="rgba(0,0,0,.15)"/>
+    <path d="M12 50 L12 100 A88 16 0 0 0 188 100 L188 50 Z" fill="#A9AFB9" stroke="#7D838E" stroke-width="3"/>
+    <path d="M30 60 L30 104" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+    <rect x="182" y="64" width="13" height="22" rx="4" fill="#7D838E"/>
+    <ellipse cx="100" cy="50" rx="88" ry="16" fill="#C9CED6" stroke="#7D838E" stroke-width="3"/>
+    <ellipse cx="100" cy="52" rx="80" ry="13" fill="#5E636C"/>`;
+  if(level>0){
+    s += `<clipPath id="tinIn${risen?'R':''}"><ellipse cx="100" cy="52" rx="80" ry="13"/></clipPath>
+      <ellipse cx="100" cy="${(52+(1-level)*9).toFixed(1)}" rx="${(58+22*level).toFixed(1)}" ry="${(8+5*level).toFixed(1)}" fill="${color}" clip-path="url(#tinIn${risen?'R':''})"/>`;
+  }
+  if(risen>0){
+    const top = mix(color, '#B5651D', 0.3*risen);
+    s += `<path d="M20 51 Q100 ${(51-46*risen).toFixed(1)} 180 51 A80 13 0 0 1 20 51 Z" fill="${top}"/>
+      <ellipse cx="80" cy="${(51-26*risen).toFixed(1)}" rx="22" ry="${(5*risen).toFixed(1)}" fill="#fff" opacity=".25"/>`;
+  }
+  return s;
+}
+function tinSVG(level, risen=0){ return `<svg viewBox="0 0 200 130">${tinInner(level, risen, K.flavor.color)}</svg>`; }
+function ovenSVG(o){
+  const mm = String(o.minutes ?? 0).padStart(2,'0');
+  let s = `<svg viewBox="0 0 260 232">
+    <defs><radialGradient id="ovGlow" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#FF8C2B" stop-opacity=".75"/><stop offset="1" stop-color="#FF8C2B" stop-opacity="0"/></radialGradient></defs>
+    <rect x="5" y="5" width="250" height="215" rx="18" fill="#EDEDF2" stroke="#B8B8C4" stroke-width="4"/>
+    <rect x="5" y="5" width="250" height="42" rx="18" fill="#D9D9E2"/>
+    <circle cx="38" cy="26" r="11" fill="#666" stroke="#999" stroke-width="3"/><circle cx="72" cy="26" r="11" fill="#666" stroke="#999" stroke-width="3"/>
+    <rect x="146" y="12" width="96" height="28" rx="6" fill="#1F2A1F"/>
+    <text x="194" y="32" text-anchor="middle" font-family="Consolas,monospace" font-size="19" font-weight="bold" fill="${o.hot?'#6CFF7A':'#3E6A44'}">⏲ ${mm}:00</text>
+    <rect x="25" y="58" width="210" height="140" rx="10" fill="#2A1A10"/>
+    <line x1="35" y1="160" x2="225" y2="160" stroke="#6B5A4A" stroke-width="3"/>`;
+  if(o.hot) s += `<rect x="25" y="58" width="210" height="140" rx="10" fill="url(#ovGlow)"><animate attributeName="opacity" values="1;.6;1" dur="1s" repeatCount="indefinite"/></rect>`;
+  if(o.tin) s += `<svg x="72" y="100" width="116" height="76" viewBox="0 0 200 130">${tinInner(1, o.rise||0, K.flavor.color)}</svg>`;
+  if(o.open){
+    s += `<path d="M25 198 L235 198 L254 228 L6 228 Z" fill="#D0D0DA" stroke="#B8B8C4" stroke-width="3"/><rect x="70" y="216" width="120" height="6" rx="3" fill="#999"/>`;
+  } else {
+    s += `<path fill-rule="evenodd" d="M20 54 h220 a10 10 0 0 1 10 10 v136 a10 10 0 0 1 -10 10 h-220 a10 10 0 0 1 -10 -10 v-136 a10 10 0 0 1 10 -10 Z M44 76 h172 v104 h-172 Z" fill="#CFCFD9" stroke="#B8B8C4" stroke-width="3"/>
+      <rect x="44" y="76" width="172" height="104" fill="#fff" opacity=".07"/><rect x="60" y="61" width="140" height="8" rx="4" fill="#999"/>`;
+  }
+  return s + `</svg>`;
+}
+function ovenCavity(){ const r=$('oven').getBoundingClientRect(), k=r.width/260; return {left:r.left+25*k, top:r.top+58*k, right:r.left+235*k, bottom:r.top+198*k, cx:r.left+130*k, cy:r.top+140*k}; }
+function hintWiggle(el){ el.animate([{transform:'rotate(0)'},{transform:'rotate(-6deg)'},{transform:'rotate(6deg)'},{transform:'rotate(0)'}],{duration:400}); }
+function centerOf(r){ return {x:r.left+r.width/2, y:r.top+r.height/2}; }
+
+// stap 1: de kom naar de bakvorm slepen en uitgieten
+function startToTin(){
+  K.phase='toTin'; sfx.good();
+  $('kTitle').textContent = 'Giet het deeg in de bakvorm! 👇';
+  speak({nl:'Lekker gemengd! Giet het deeg in de bakvorm.', en:'Nicely mixed! Pour the batter into the baking tin.'});
+  $('kBar').classList.add('dim');
+  $('kIngr').style.display='none';
+  $('kBowl').classList.add('small');
+  $('kTin').innerHTML = tinSVG(0); $('kTin').style.transform=''; $('kTin').style.visibility='visible';
+  $('oven').classList.remove('show');
+  $('kRow').classList.add('show');
+  renderBowl();
+}
+function makeDraggable(el, phase, onDrop){
+  let start=null, moved=false;
+  el.addEventListener('pointerdown', e=>{
+    if(!K || K.phase!==phase) return;
+    e.preventDefault(); cap(el,e); start={x:e.clientX, y:e.clientY}; moved=false;
+    el.style.transition='none'; el.style.zIndex=17;
+  });
+  el.addEventListener('pointermove', e=>{
+    if(!start || !K || K.phase!==phase) return;
+    const dx=e.clientX-start.x, dy=e.clientY-start.y;
+    if(Math.hypot(dx,dy)>10) moved=true;
+    el.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-12,Math.min(12,dx/20))}deg)`;
+  });
+  const end = e=>{
+    if(!start) return; start=null;
+    if(!K || K.phase!==phase) return;
+    if(!moved){ hintWiggle(el); speak({nl:'Sleep met je vinger!', en:'Drag it with your finger!'}); return; }
+    if(!onDrop(el)){ el.style.transition='transform .3s'; el.style.transform=''; }
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+makeDraggable($('kBowl'), 'toTin', bowl=>{
+  const b = centerOf(bowl.getBoundingClientRect()), t = $('kTin').getBoundingClientRect();
+  const near = b.x>t.left-t.width*0.4 && b.x<t.right+t.width*0.4 && b.y>t.top-t.height*1.2 && b.y<t.bottom+t.height*0.5;
+  if(!near) return false;
+  pourIntoTin(); return true;
+});
+async function pourIntoTin(){
+  K.phase='pouring';
+  const bowl=$('kBowl'), cur = bowl.style.transform;
+  bowl.style.transform=''; const b0 = bowl.getBoundingClientRect(); bowl.style.transform=cur;
+  const t = $('kTin').getBoundingClientRect();
+  const target = {x:t.left+t.width*0.12, y:t.top-b0.height*0.42};
+  const tx = target.x-(b0.left+b0.width/2), ty = target.y-(b0.top+b0.height/2);
+  const anim = bowl.animate([{transform:cur||'none'},{transform:`translate(${tx}px, ${ty}px) rotate(55deg)`}],{duration:650, easing:'ease-in-out', fill:'forwards'});
+  await anim.finished;
+  // rand van de kom (rechts, viewBox 282,70) na het kantelen
+  const W=b0.width, H=b0.height, rp = rotPt((280-150)/300*W, (72-115)/230*H, 55, 1);
+  const rim = {x:target.x+rp.x, y:target.y+rp.y};
+  const into = {x:t.left+t.width*0.5, y:t.top+t.height*0.4};
+  sfx.pour();
+  const stream = document.createElementNS(NS,'path');
+  stream.setAttribute('d', `M${rim.x} ${rim.y} Q${rim.x+20} ${(rim.y+into.y)/2} ${into.x} ${into.y}`);
+  stream.setAttribute('stroke', K.flavor.color); stream.setAttribute('stroke-width', Math.max(10, W*0.06)); stream.setAttribute('fill','none'); stream.setAttribute('stroke-linecap','round');
+  fxLayer().appendChild(stream);
+  const len = stream.getTotalLength(); stream.setAttribute('stroke-dasharray',len); stream.setAttribute('stroke-dashoffset',len);
+  await tween(300, x=>stream.setAttribute('stroke-dashoffset', len*(1-x)));
+  await tween(1600, x=>{ $('kTin').innerHTML = tinSVG(x); K.drain = x; renderBowl(); });
+  await tween(250, x=>stream.setAttribute('stroke-dashoffset', -len*x));
+  stream.remove();
+  await bowl.animate([{transform:`translate(${tx}px, ${ty}px) rotate(55deg)`, opacity:1},{transform:`translate(${tx-W}px, ${ty-H*0.5}px) rotate(0deg)`, opacity:0}],{duration:500, easing:'ease-in', fill:'forwards'}).finished;
+  bowl.getAnimations().forEach(a=>a.cancel());
+  bowl.style.display='none'; bowl.style.transform='';
+  startToOven();
+}
+// stap 2: de vorm zelf in de oven schuiven
+function startToOven(){
+  K.phase='toOven';
+  $('kTitle').textContent = 'Schuif de vorm in de oven! 👉';
+  speak({nl:'Goed zo! Schuif de bakvorm nu in de oven.', en:'Well done! Now slide the tin into the oven.'});
+  $('oven').innerHTML = ovenSVG({open:true}); $('oven').classList.add('show');
+}
+makeDraggable($('kTin'), 'toOven', tin=>{
+  const c = centerOf(tin.getBoundingClientRect()), o = ovenCavity();
+  const inside = c.x>o.left && c.x<o.right && c.y>o.top-40 && c.y<o.bottom+40;
+  if(!inside) return false;
+  slideIntoOven(); return true;
+});
+async function slideIntoOven(){
+  K.phase='closing';
+  const tin=$('kTin'), cur=tin.style.transform;
+  tin.style.transform=''; const r0 = tin.getBoundingClientRect(); tin.style.transform=cur;
+  const o = ovenCavity(), sc = ((o.right-o.left)*0.55)/r0.width;
+  const tx = o.cx-(r0.left+r0.width/2), ty = (o.cy+8)-(r0.top+r0.height/2);
+  await tin.animate([{transform:cur||'none'},{transform:`translate(${tx}px, ${ty}px) scale(${sc})`}],{duration:450, easing:'ease-out', fill:'forwards'}).finished;
+  tin.getAnimations().forEach(a=>a.cancel());
+  tin.style.visibility='hidden'; tin.style.transform='';
+  $('oven').innerHTML = ovenSVG({open:true, tin:true});
+  await wait(300);
+  sfx.pop();
+  $('oven').innerHTML = ovenSVG({open:false, tin:true});
+  await wait(400);
+  openSum({ icon:'⏲️', okIcon:'🔥', canClose:false,
+    head:'Hoeveel minuten moet de taart bakken?',
+    say:(a,b)=>({nl:`Hoeveel minuten moet de taart bakken? ${a} plus ${b}.`, en:`How many minutes should the cake bake? ${a} plus ${b}.`}),
+    onOk:min=>bake(min) });
+}
+// stap 3: bakken, de timer telt de minuten af
+async function bake(min){
+  K.phase='baking';
+  $('kTitle').textContent = `De taart bakt ${min} minuten… 🔥`;
+  speak({nl:`De taart bakt ${min} minuten.`, en:`The cake bakes for ${min} minutes.`});
+  $('kBar').classList.remove('dim'); setBar('kBarFill',0);
+  const perMin = 320;
+  await tween(min*perMin, x=>{
+    const left = Math.ceil(min*(1-x));
+    $('oven').innerHTML = ovenSVG({open:false, tin:true, hot:true, minutes:left, rise:x});
+    setBar('kBarFill', x);
+  });
+  $('oven').innerHTML = ovenSVG({open:false, tin:true, hot:false, minutes:0, rise:1});
+  ovenDone();
 }
 function ovenDone(){
   sfx.bell();
@@ -962,11 +1103,12 @@ function ovenDone(){
     K = null;
     renderCake(true);
     advance();
-  }, 1300);
+  }, 1400);
 }
 
 // ---------- 2. crème uitsmeren ----------
 let SM = null;
+const BRUSH = 13;    // dikte van de vinger bij het smeren (in taart-eenheden; taart is 300 breed)
 const SMEAR_RES = 150; // resolutie van het kleurvlak (pixels), genoeg voor een nauwkeurige telling
 function startSmear(){
   state.mode='smear'; renderTray();
@@ -1014,9 +1156,9 @@ function svgPoint(svg, e){
     const svg = wrap.querySelector('svg'); const g = svg && svg.querySelector('#smearPaint'); if(!g) return;
     const p = svgPoint(svg, e);
     const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    c.setAttribute('cx',p.x.toFixed(1)); c.setAttribute('cy',p.y.toFixed(1)); c.setAttribute('r','24'); g.appendChild(c);
+    c.setAttribute('cx',p.x.toFixed(1)); c.setAttribute('cy',p.y.toFixed(1)); c.setAttribute('r', BRUSH); g.appendChild(c);
     // tel nieuw ingekleurde pixels binnen het kleurvlak
-    const N = SMEAR_RES, k = N/300, R = Math.ceil(24*k), px = Math.round(p.x*k), py = Math.round(p.y*k);
+    const N = SMEAR_RES, k = N/300, R = Math.ceil(BRUSH*k), px = Math.round(p.x*k), py = Math.round(p.y*k);
     for(let y=Math.max(0,py-R); y<=Math.min(N-1,py+R); y++){
       for(let x=Math.max(0,px-R); x<=Math.min(N-1,px+R); x++){
         if((x-px)**2+(y-py)**2 > R*R) continue;
@@ -1166,19 +1308,26 @@ function makeSum(){ // optellen, uitkomst hoogstens 20
   return [a, total-a];
 }
 function sumText(a,b){ return {nl:`Hoeveel is ${a} plus ${b}?`, en:`What is ${a} plus ${b}?`}; }
+// som voor een slotje
 function openMath(st, o){
+  openSum({ icon:'🔒', okIcon:'🔓', canClose:true, head:'Los de som op om het slotje te openen!', onOk:()=>choose(st,o) });
+}
+// algemene som: opt = {icon, okIcon, head, canClose, say(a,b), onOk(uitkomst)}
+function openSum(opt){
   sfx.tap();
   const [a,b] = makeSum();
-  math = { st, o, a, b, typed:'' };
+  math = { a, b, typed:'', opt };
   $('sa').textContent=a; $('sb').textContent=b; $('ans').innerHTML='&nbsp;';
-  $('msg').textContent=''; $('msg').style.color=''; $('bigLock').textContent='🔒'; $('bigLock').style.transform='';
-  $('dots').classList.remove('show');
+  $('msg').textContent=''; $('msg').style.color=''; $('bigLock').textContent=opt.icon; $('bigLock').style.transform='';
+  $('mathHead').textContent = opt.head;
+  $('closeMath').style.visibility = opt.canClose ? 'visible' : 'hidden';
   $('dots').innerHTML = dotGroup(a,'#E63946') + dotGroup(b,'#3A86FF');
+  $('dots').classList.add('show'); // bolletjes staan standaard aan
   $('overlay').classList.add('show');
-  speak(sumText(a,b));
+  speak(opt.say ? opt.say(a,b) : sumText(a,b));
 }
 function dotGroup(n,col){ let s=''; for(let i=0;i<n;i++) s+=`<i style="background:${col}"></i>`; return `<div class="grp">${s}</div>`; }
-function closeMath(){ $('overlay').classList.remove('show'); math=null; }
+function closeMath(){ if(math && !math.opt.canClose) return; $('overlay').classList.remove('show'); math=null; }
 function typeDigit(d){
   if(!math) return; sfx.tap();
   if(math.typed.length>=2) math.typed='';
@@ -1190,12 +1339,12 @@ function checkAnswer(){
   if(+math.typed === math.a + math.b){
     sfx.good(); confetti(25);
     const p = pick(PRAISE);
-    $('bigLock').textContent='🔓'; $('bigLock').style.transform='scale(1.3) rotate(-10deg)';
+    $('bigLock').textContent=math.opt.okIcon; $('bigLock').style.transform='scale(1.3) rotate(-10deg)';
     $('msg').style.color='#23864A'; $('msg').textContent = p.nl+' 🎉';
     const s=math.a+math.b;
     speak({nl:`${p.nl} ${math.a} plus ${math.b} is ${s}!`, en:`${p.en} ${math.a} plus ${math.b} is ${s}!`});
-    const {st,o} = math; math=null;
-    setTimeout(()=>{ $('overlay').classList.remove('show'); choose(st,o); }, 1300);
+    const done = math.opt.onOk; math=null;
+    setTimeout(()=>{ $('overlay').classList.remove('show'); done(s); }, 1300);
   } else {
     sfx.bad();
     const card=$('mathCard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
@@ -1213,7 +1362,7 @@ $('delBtn').onclick=delDigit;
 $('okBtn').onclick=checkAnswer;
 $('closeMath').onclick=closeMath;
 $('helpBtn').onclick=()=>{ sfx.tap(); $('dots').classList.toggle('show'); };
-$('sayBtn').onclick=()=>{ if(math) speak(sumText(math.a, math.b)); };
+$('sayBtn').onclick=()=>{ if(math) speak(math.opt.say ? math.opt.say(math.a,math.b) : sumText(math.a, math.b)); };
 $('serve').onclick=serve;
 document.addEventListener('keydown', e=>{
   if(math){

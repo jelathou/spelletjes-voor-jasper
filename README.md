@@ -13,7 +13,9 @@ als tekening in hun tekstballon, dus lezen is niet nodig. Per klant:
    een eigen animatie: de melkkan giet een straal, het ei wordt tegen de rand kapot getikt en
    opengebroken, suiker, bloem en cacao vallen uit een kommetje/zak/blik en blijven als bergje
    liggen, de boter glijdt van het bordje, vanille druppelt en fruit plonst erin.
-   Roer daarna met je vinger rondjes tot alles gemengd is, en bak de taart in de oven.
+   Roer daarna met je vinger rondjes tot alles gemengd is. Giet het deeg in de bakvorm door de
+   kom ernaartoe te slepen, en schuif de vorm zelf in de oven. De baktijd stel je in met een som:
+   de uitkomst is het aantal minuten.
 2. **Hoogte** – 1, 2 of 3 lagen.
 3. **Crème** – kies een kleur en kleur het lichte vlak op de taart in met je vinger.
    Bij 90% ingekleurd telt het als klaar en wordt de rest automatisch bedekt.
@@ -23,7 +25,7 @@ als tekening in hun tekstballon, dus lezen is niet nodig. Per klant:
 5. Geef de taart aan de klant: hoe beter hij lijkt op de bestelling, hoe meer sterren en muntjes.
 
 - Keuzes met een 🔒 gaan pas open na een **optelsom** (uitkomst hoogstens 20), elke keer opnieuw.
-- Fout geantwoord? Geen straf: de kaart schudt en er verschijnen bolletjes om te tellen.
+- Bij elke som staan bolletjes om te tellen. Fout geantwoord? Geen straf: de kaart schudt even.
 - 🔊 De klanten en sommen worden voorgelezen. De stem is standaard Nederlands.
   Met de knop 🗣 wissel je tussen NL en EN.
   Tip voor iPad: download een betere stem via *Instellingen → Toegankelijkheid →
