@@ -304,6 +304,8 @@ const PRAISE = [{nl:'Goed zo!', en:'Well done!'},{nl:'Knap gedaan!', en:'Great j
 // ================= toestand =================
 const save = Object.assign({coins:0, sold:0, sound:true, voice:'nl'}, JSON.parse(localStorage.getItem('jtb') || '{}'));
 if(save.voice!=='en') save.voice='nl'; // Nederlands is de standaard
+// Eenmalig: wie eerder (in een oudere versie) op Engels uitkwam, gaat terug naar Nederlands.
+if(!save.nlReset){ save.voice='nl'; save.nlReset=true; localStorage.setItem('jtb', JSON.stringify(save)); }
 let state = { stepIdx:0, cake:{}, order:null, customer:null, mode:'choose' };
 let lastCustomer = -1;
 
@@ -474,6 +476,7 @@ if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged =
 function voiceLang(){ return save.voice==='en' ? 'en' : 'nl'; }
 function speak(t){ // t = {nl, en}
   if(!save.sound || !('speechSynthesis' in window)) return;
+  if(!voices.nl && !voices.en) loadVoices(); // stemmen laden soms pas later
   const lang = voiceLang(), v = voices[lang];
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(lang==='en' ? t.en : t.nl);
